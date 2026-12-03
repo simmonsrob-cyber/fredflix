@@ -1,4 +1,4 @@
-// Fredflix v4 service worker — caches the app shell so it opens offline
+// Fredflix v4 service worker â caches the app shell so it opens offline
 const C = 'fredflix-v4';
 const ASSETS = ['./index.html'];
 self.addEventListener('install', e => {

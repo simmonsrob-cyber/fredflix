@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v2</title>
+<title>Fredflix v3</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -64,6 +64,11 @@ nav .ib:active{background:#fff2}
 .panel input[type=text]{width:100%;padding:11px;border-radius:6px;border:1px solid #444;background:#0d0d0d;color:#fff;font-size:16px}
 .panel ol{padding-left:20px;color:#bbb;font-size:13px;line-height:1.5}
 code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break:break-all;user-select:all}
+.prow{display:flex;align-items:center;gap:12px;width:100%;padding:13px 16px;border-bottom:1px solid #2a2a2a;text-align:left;font-size:16px}
+.prow:active{background:#fff1}.prow .ar{margin-left:auto;color:#777}.prow.f{color:#777;font-size:14px}
+.ph{display:flex;align-items:center;gap:10px;padding:14px 16px;position:sticky;top:0;background:#181818;z-index:2}
+.ph b{flex:1;text-align:center}.pf{position:sticky;bottom:0;background:#181818;padding:12px 16px;border-top:1px solid #2a2a2a;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.tg{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:15px}.tg input{width:22px;height:22px;accent-color:#E50914}
 #player{position:fixed;inset:0;z-index:80;background:#000;display:none}
 #player.on{display:block}
 #player video{width:100%;height:100%;background:#000}
@@ -74,13 +79,14 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v2</div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v3</div><div class="sp"></div>
   <button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
 <main id="main"></main>
 
 <div class="ov" id="ovDetail"><div class="panel" id="detail"></div></div>
+<div class="ov" id="ovPick"><div class="panel" id="picker"></div></div>
 <div class="ov" id="ovSet"><div class="panel" id="settings"></div></div>
 <div id="player">
   <video id="vid" controls></video>
@@ -89,7 +95,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v2 ===================== */
+/* ===================== Fredflix v3 ===================== */
 // Paste your Dropbox app key between the quotes. Leave blank to be asked for it in Settings.
 const DROPBOX_APP_KEY = "";
 const $=s=>document.querySelector(s);
@@ -144,7 +150,7 @@ const grad=t=>{const h=hue(t);return `linear-gradient(160deg,hsl(${h} 55% 34%),h
 const redirectUri=()=>location.origin+location.pathname;
 const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 async function startAuth(manual){
-  const {key}=cfg();if(!key){toast('Enter your Dropbox app key first');return}
+  const {key}=cfg();if(!key){toast('Add the Dropbox app key in Settings first');openSettings();return}
   const ver=b64u(crypto.getRandomValues(new Uint8Array(48)));
   const chal=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
   LS('ff_ver',ver);LS('ff_manual',!!manual);
@@ -182,8 +188,8 @@ async function sync(silent){
   if(!navigator.onLine){if(!silent)toast('Offline — showing your downloaded movies');return}
   syncing=true;$('#syncBtn').classList.add('spin');
   try{
-    const folder=cfg().folder.trim();
-    const path=folder?('/'+folder.replace(/^\/+|\/+$/g,'')):'';
+    const folder=cfg().folder.replace(/^\/+|\/+$/g,'');
+    const path=folder?('/'+folder):'';
     let r=await dbx('files/list_folder',{path,recursive:true,limit:2000}),ents=r.entries;
     while(r.has_more){r=await dbx('files/list_folder/continue',{cursor:r.cursor});ents=ents.concat(r.entries)}
     const remote=ents.filter(e=>e['.tag']==='file'&&VIDEO_EXT.includes((e.name.split('.').pop()||'').toLowerCase()));
@@ -199,7 +205,10 @@ async function sync(silent){
       else await metaDel(m.id);
     }
     LS('ff_last',Date.now());
-    items=await metaAll();render();
+    items=await metaAll();
+    if(LS('ff_del')){const gone=items.filter(m=>m.missing);for(const m of gone){await chunksDel(m.id);await metaDel(m.id)}if(gone.length)items=await metaAll()}
+    render();
+    if(LS('ff_auto'))for(const m of items)if(m.dl!=='done'&&!m.missing)enqueue(m.id);
     if(!silent)toast(`Synced — ${remote.length} movie${remote.length===1?'':'s'} in Dropbox`);
   }catch(e){toast(e.message,5000)}
   finally{syncing=false;$('#syncBtn').classList.remove('spin')}
@@ -289,20 +298,27 @@ function featured(){
 function render(){
   const main=$('#main');
   if(!items.length){
-    main.innerHTML=`<div id="empty"><div class="logo">Fredflix</div><p>${LS('ff_auth')?'No movies found yet. Tap ⟳ to sync your Dropbox folder.':'Welcome! Open ⚙ Settings to connect your Dropbox.'}</p><button class="btn r" id="emptyBtn">${LS('ff_auth')?'⟳ Sync now':'⚙ Open Settings'}</button></div>`;
-    $('#emptyBtn').onclick=()=>LS('ff_auth')?sync():openSettings();return;
+    const au=!!LS('ff_auth'),fo=cfg().folder;
+    const msg=!au?'Sign in to Dropbox to bring your videos to this device.':!fo?'Pick the Dropbox folder that holds your videos.':'No videos found in “'+esc(fo)+'”. Tap ⟳ to sync.';
+    const act=!au?'connect':!fo?'pickFolder':'sync';
+    const lbl=!au?'Sign in with Dropbox':!fo?'Choose folder':'⟳ Sync now';
+    main.innerHTML=`<div id="empty"><div class="logo">Fredflix</div><p>${msg}</p><button class="btn r" data-act="${act}">${lbl}</button><p style="margin-top:18px"><button class="btn g" data-act="openSet" style="font-size:14px;padding:8px 14px">⚙ Settings</button></p></div>`;
+    return;
   }
   const P=prog();const f=featured();
   const cont=items.filter(m=>P[m.id]&&P[m.id].t>5&&P[m.id].t<P[m.id].d*.95).sort((a,b)=>P[b.id].ts-P[a.id].ts);
   const sort=a=>a.slice().sort((x,y)=>x.title.localeCompare(y.title));
   const down=sort(items.filter(m=>m.dl==='done'));
-  const rest=sort(items.filter(m=>m.dl!=='done'));
+  const root='/'+cfg().folder.replace(/^\/+|\/+$/g,'');
+  const groups={};for(const m of items){const rel=m.path.toLowerCase().startsWith(root.toLowerCase()+'/')?m.path.slice(root.length+1):m.path.replace(/^\//,'');const parts=rel.split('/');parts.pop();const g=parts.join(' / ')||(root.split('/').pop()||'Videos');(groups[g]=groups[g]||[]).push(m)}
+  const nsort=a=>a.slice().sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true,sensitivity:'base'}));
   let h='';
   if(f){
     const fp=P[f.id];const resume=fp&&fp.t>5&&fp.t<fp.d*.95;
     h+=`<section id="hero" style="background:${grad(f.title)}"><div class="in"><h1>${esc(f.title)}</h1><div class="sub">${esc([f.year,f.ext.toUpperCase(),fmtSize(f.size),f.dl==='done'?'Downloaded':'In Dropbox'].filter(Boolean).join('  •  '))}</div><button class="btn w" data-play="${esc(f.id)}">▶ ${resume?'Resume':'Play'}</button> <button class="btn g" data-id="${esc(f.id)}">ⓘ Info</button></div></section>`;
   }
-  h+=rowHTML('Continue Watching',cont)+rowHTML('Downloaded to this device',down)+rowHTML('In Dropbox — tap to download',rest);
+  h+=rowHTML('Continue Watching',cont)+rowHTML('Downloaded to this device',down);
+  for(const g of Object.keys(groups).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})))h+=rowHTML(g,nsort(groups[g]));
   const last=LS('ff_last');
   h+=`<p style="text-align:center;color:#666;font-size:12px;margin-top:26px">${items.length} movies • ${down.length} on this device${last?' • synced '+new Date(last).toLocaleString():''}</p>`;
   main.innerHTML=h;
@@ -344,11 +360,13 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v2</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v3</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
-  <label>Movie folder (blank = whole app folder)</label><input type="text" id="sFolder" value="${esc(c.folder)}" autocapitalize="off" autocorrect="off" placeholder="e.g. Movies">
+  <label>Synced folder</label><div class="meta" style="margin:0 0 6px;color:#fff">${c.folder?(c.folder==='/'?'/ (all of Dropbox)':'/'+esc(c.folder)):'None chosen'}</div><div class="btns" style="margin:0 0 4px"><button class="btn g" data-act="pickFolder">${c.folder?'Change folder':'Choose folder'}</button>${items.some(m=>m.dl!=='done'&&!m.missing)?'<button class="btn g" data-act="dlAll">Download everything</button>':''}</div>
+  <label class="tg"><input type="checkbox" id="sAuto" ${LS('ff_auto')?'checked':''}> Download new videos automatically when syncing</label>
+  <label class="tg"><input type="checkbox" id="sDel" ${LS('ff_del')?'checked':''}> Delete my copy when a video is removed from Dropbox</label>
   <div class="btns"><button class="btn r" data-act="connect">${connected?'Sign in again':'Sign in with Dropbox'}</button><button class="btn g" data-act="connectManual">Use code instead</button>${connected?'<button class="btn g" data-act="disconnect">Disconnect</button>':''}</div>
   <div id="codeBox" style="display:none"><label>Paste the code Dropbox gave you</label><input type="text" id="sCode" autocapitalize="off" autocorrect="off"><div class="btns"><button class="btn w" data-act="submitCode">Finish</button></div></div>
   ${DROPBOX_APP_KEY?'':`<label>Redirect URI to add in the Dropbox App Console</label><code>${esc(redirectUri())}</code>`}
@@ -359,13 +377,13 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v2 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v3 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
   else $('#stor').textContent='Storage info unavailable.';
 }
-function saveCfg(){if($('#sKey'))LS('ff_key',$('#sKey').value.trim());LS('ff_folder',($('#sFolder')||{}).value?.trim()||'')}
+function saveCfg(){if($('#sKey'))LS('ff_key',$('#sKey').value.trim());if($('#sAuto'))LS('ff_auto',$('#sAuto').checked);if($('#sDel'))LS('ff_del',$('#sDel').checked)}
 
 /* ---------- player ---------- */
 const vid=$('#vid');let curId=null,curUrl=null,lastSave=0;
@@ -405,6 +423,30 @@ function closePlayer(){
 }
 $('#pClose').onclick=closePlayer;
 
+
+/* ---------- folder picker (like GoodReader's "Download Here & Synchronize") ---------- */
+let pickStack=[{path:'',display:'/'}];
+async function openPicker(){
+  pickStack=[{path:'',display:'/'}];$('#ovSet').classList.remove('on');$('#ovPick').classList.add('on');loadPick();
+}
+async function loadPick(){
+  const cur=pickStack[pickStack.length-1],el=$('#picker');
+  el.innerHTML=`<div class="ph"><button class="btn g" data-act="pickCancel" style="padding:8px 14px">Cancel</button><b>Choose Folder</b><span style="width:70px"></span></div><div class="pad meta">Loading…</div>`;
+  try{
+    let r=await dbx('files/list_folder',{path:cur.path,limit:2000}),ents=r.entries;
+    while(r.has_more){r=await dbx('files/list_folder/continue',{cursor:r.cursor});ents=ents.concat(r.entries)}
+    const col=(a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'});
+    const dirs=ents.filter(e=>e['.tag']==='folder').sort(col),files=ents.filter(e=>e['.tag']==='file').sort(col);
+    const nv=files.filter(e=>VIDEO_EXT.includes((e.name.split('.').pop()||'').toLowerCase())).length;
+    el.innerHTML=`<div class="ph"><button class="btn g" data-act="pickCancel" style="padding:8px 14px">Cancel</button><b>Choose Folder</b><span style="width:70px"></span></div>
+    <div class="pad meta" style="margin:0 0 6px">${esc(cur.display)} — ${nv} video${nv===1?'':'s'} here</div>
+    ${pickStack.length>1?`<button class="prow" data-act="pickUp">⬆ Back</button>`:''}
+    ${dirs.map(d=>`<button class="prow" data-act="pickOpen" data-p="${esc(d.path_lower)}" data-d="${esc(d.path_display)}">📁 ${esc(d.name)}<span class="ar">›</span></button>`).join('')}
+    ${files.map(f=>`<div class="prow f">${esc(f.name)}</div>`).join('')}
+    <div class="pf"><span class="note" style="flex:1">Videos in this folder and its subfolders will be listed.</span><button class="btn r" data-act="pickUse">Download Here &amp; Sync</button></div>`;
+  }catch(e){el.innerHTML=`<div class="ph"><button class="btn g" data-act="pickCancel" style="padding:8px 14px">Cancel</button><b>Choose Folder</b><span style="width:70px"></span></div><div class="pad meta">${esc(e.message)}</div>`}
+}
+
 /* ---------- events ---------- */
 document.addEventListener('click',async e=>{
   const pl=e.target.closest('[data-play]');if(pl){play(pl.dataset.play);return}
@@ -415,11 +457,19 @@ document.addEventListener('click',async e=>{
     else if(a==='dl')enqueue(id);
     else if(a==='pause')pauseDl(id);
     else if(a==='remove')removeDl(id);
-    else if(a==='closeSet')$('#ovSet').classList.remove('on');
+    else if(a==='closeSet'){saveCfg();$('#ovSet').classList.remove('on')}
+    else if(a==='openSet')openSettings();
+    else if(a==='sync')sync();
+    else if(a==='pickFolder'){saveCfg();openPicker()}
+    else if(a==='pickCancel')$('#ovPick').classList.remove('on');
+    else if(a==='pickUp'){pickStack.pop();loadPick()}
+    else if(a==='pickOpen'){pickStack.push({path:ac.dataset.p,display:ac.dataset.d});loadPick()}
+    else if(a==='pickUse'){const cur=pickStack[pickStack.length-1];LS('ff_folder',cur.display.replace(/^\/+|\/+$/g,'')||'/');$('#ovPick').classList.remove('on');items=[];for(const m of await metaAll()){if(m.dl==='none')await metaDel(m.id)}items=await metaAll();render();sync()}
+    else if(a==='dlAll'){for(const m of items)if(m.dl!=='done'&&!m.missing)enqueue(m.id);toast('Queued all downloads');$('#ovSet').classList.remove('on')}
     else if(a==='connect'){saveCfg();startAuth(false)}
     else if(a==='connectManual'){saveCfg();$('#codeBox').style.display='block';startManual()}
     else if(a==='submitCode'){
-      try{await exchange($('#sCode').value.trim(),false);$('#ovSet').classList.remove('on');toast('Connected!');sync()}catch(err){toast(err.message,5000)}
+      try{await exchange($('#sCode').value.trim(),false);toast('Connected!');if(!cfg().folder)openPicker();else{$('#ovSet').classList.remove('on');sync()}}catch(err){toast(err.message,5000)}
     }
     else if(a==='disconnect'){LS('ff_auth',null);toast('Disconnected');openSettings()}
     else if(a==='persist'){const ok=await navigator.storage?.persist?.();toast(ok?'Storage marked persistent':'Browser declined — add Fredflix to your Home Screen to improve this',4000)}
@@ -432,7 +482,7 @@ document.addEventListener('click',async e=>{
   }
   const card=e.target.closest('[data-id]');if(card&&card.classList.contains('card')||card&&card.classList.contains('btn')){openDetail(card.dataset.id);return}
   if(e.target.id==='ovDetail')closeDetail();
-  if(e.target.id==='ovSet')$('#ovSet').classList.remove('on');
+  if(e.target.id==='ovSet'){saveCfg();$('#ovSet').classList.remove('on')}
 });
 // manual-code flow: open the Dropbox page in a new tab, user pastes the code back
 async function startManual(){
@@ -460,11 +510,12 @@ addEventListener('scroll',()=>$('#nav').classList.toggle('solid',scrollY>40),{pa
   const q=new URLSearchParams(location.search);
   if(q.get('code')){
     try{await exchange(q.get('code'),true);toast('Dropbox connected!')}catch(e){toast(e.message,6000)}
+    if(LS('ff_auth')&&!cfg().folder){history.replaceState(null,'',location.pathname);render();openPicker();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});return}
     history.replaceState(null,'',location.pathname);
   }else if(q.get('error')){history.replaceState(null,'',location.pathname)}
   render();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-  if(LS('ff_auth'))sync(true);
+  if(LS('ff_auth')&&cfg().folder)sync(true);
 })();
 </script>
 </body>

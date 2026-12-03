@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v5</title>
+<title>Fredflix v6</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -83,7 +83,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v5</div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v6</div><div class="sp"></div>
   <button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -99,7 +99,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v5 ===================== */
+/* ===================== Fredflix v6 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -306,7 +306,7 @@ function render(){
     const msg=!au?'Sign in to Dropbox to bring your videos to this device.':!fo?'Pick the Dropbox folder that holds your videos.':'No videos found in “'+esc(fo)+'”. Tap ⟳ to sync.';
     const act=!au?'connect':!fo?'pickFolder':'sync';
     const lbl=!au?'Sign in with Dropbox':!fo?'Choose folder':'⟳ Sync now';
-    main.innerHTML=`<div id="empty"><div class="logo">Fredflix</div><p>${msg}</p><button class="btn r" data-act="${act}">${lbl}</button><p style="margin-top:18px"><button class="btn g" data-act="openSet" style="font-size:14px;padding:8px 14px">⚙ Settings</button></p></div>`;
+    main.innerHTML=`<div id="empty">${C5TV}<div class="logo">Fredflix</div><p>${msg}</p><button class="btn r" data-act="${act}">${lbl}</button><p style="margin-top:18px"><button class="btn g" data-act="openSet" style="font-size:14px;padding:8px 14px">⚙ Settings</button></p></div>`;
     return;
   }
   const P=prog();const f=featured();
@@ -364,7 +364,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v5</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v6</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
@@ -381,7 +381,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v5 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v6 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -507,13 +507,14 @@ addEventListener('scroll',()=>$('#nav').classList.toggle('solid',scrollY>40),{pa
   x.textAlign='center';x.textBaseline='middle';x.fillText('F',90,98);
   const u=c.toDataURL('image/png');for(const r of ['apple-touch-icon','icon']){const l=document.createElement('link');l.rel=r;l.href=u;document.head.appendChild(l)}})();
 
+const C5TV=`<svg viewBox="0 0 320 200" width="280" style="max-width:86vw;display:block;margin:0 auto 10px" xmlns="http://www.w3.org/2000/svg"><rect x="204" y="34" width="104" height="76" rx="8" fill="#111" stroke="#e50914" stroke-width="5"/><rect x="212" y="42" width="88" height="60" rx="3" fill="#2a0005"/><polygon points="238,56 238,88 268,72" fill="#e50914"/><path d="M240 34 L226 14 M272 34 L288 14" stroke="#888" stroke-width="3" fill="none"/><rect x="246" y="110" width="12" height="10" fill="#444"/><rect x="226" y="120" width="52" height="6" rx="2" fill="#444"/><path d="M40 112 L22 56 L40 56 L66 100Z" fill="#8e0710" stroke="#000" stroke-width="2"/><rect x="8" y="50" width="42" height="7" rx="3" fill="#b20710" stroke="#000" stroke-width="2"/><ellipse cx="112" cy="118" rx="84" ry="24" fill="#e50914" stroke="#000" stroke-width="3"/><path d="M180 104 Q204 112 196 124 Q186 134 176 134Z" fill="#b20710" stroke="#000" stroke-width="2"/><path d="M96 128 L52 158 L108 158 L140 130Z" fill="#8e0710" stroke="#000" stroke-width="2"/><ellipse cx="86" cy="164" rx="12" ry="7" fill="#333" stroke="#000" stroke-width="2"/><ellipse cx="122" cy="164" rx="12" ry="7" fill="#333" stroke="#000" stroke-width="2"/><circle cx="160" cy="110" r="9" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="182" cy="112" r="9" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="164" cy="111" r="4" fill="#000"/><circle cx="186" cy="113" r="4" fill="#000"/><path d="M158 128 Q172 140 188 128" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="84" cy="124" r="4" fill="#fff" opacity=".6"/><circle cx="96" cy="124" r="4" fill="#fff" opacity=".6"/><circle cx="108" cy="124" r="4" fill="#fff" opacity=".6"/><circle cx="120" cy="124" r="4" fill="#fff" opacity=".6"/><circle cx="132" cy="124" r="4" fill="#fff" opacity=".6"/><g stroke="#000" stroke-width="2"><circle cx="70" cy="184" r="8" fill="#222"/><circle cx="96" cy="184" r="8" fill="#222"/><circle cx="122" cy="184" r="8" fill="#222"/><circle cx="148" cy="184" r="8" fill="#222"/></g><path d="M60 176 H160" stroke="#555" stroke-width="3"/><rect x="214" y="150" width="30" height="34" rx="3" fill="#fff" stroke="#e50914" stroke-width="3"/><path d="M222 150 V184 M232 150 V184" stroke="#e50914" stroke-width="4"/><circle cx="220" cy="146" r="7" fill="#fff3c4"/><circle cx="230" cy="143" r="7" fill="#fff3c4"/><circle cx="240" cy="147" r="7" fill="#fff3c4"/><text x="160" y="198" font-family="Impact,sans-serif" font-size="12" fill="#e50914" text-anchor="middle" letter-spacing="1">C-5 BINGE WATCHING</text></svg>`;
 /* ---------- passcode lock ---------- */
 const PASS_HASH="8436b86246c68e266d43cef8fd3e50be93732257bfc9987b86abdfe09e3b7c49";
 async function sha(t){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 function needUnlock(){return LS('ff_unlock')!==PASS_HASH}
 function showLock(){return new Promise(res=>{
   const d=document.createElement('div');d.className='lock';
-  d.innerHTML='<div class="logo" style="font-size:44px">Fredflix</div><input type="password" id="lkIn" placeholder="Passcode" autocomplete="off" autocapitalize="off" autocorrect="off"><button id="lkGo">Unlock</button><div class="m" id="lkM"></div>';
+  d.innerHTML=C5TV+'<div class="logo" style="font-size:44px">Fredflix</div><input type="password" id="lkIn" placeholder="Passcode" autocomplete="off" autocapitalize="off" autocorrect="off"><button id="lkGo">Unlock</button><div class="m" id="lkM"></div>';
   document.body.appendChild(d);
   const go=async()=>{const h=await sha('fredflix:'+d.querySelector('#lkIn').value);
     if(h===PASS_HASH){LS('ff_unlock',h);d.remove();res()}

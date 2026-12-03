@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fredflix v2</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Fredflix">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#141414">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:#141414;color:#fff;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;overscroll-behavior-y:none}
+body{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.logo{font-family:Impact,"Bebas Neue","Arial Narrow Bold",sans-serif;font-weight:900;letter-spacing:.04em;color:#E50914;text-transform:uppercase;text-shadow:0 2px 0 #7a0509,0 4px 10px rgba(0,0,0,.6);line-height:1}
+nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:14px;padding:calc(10px + env(safe-area-inset-top)) 16px 26px;background:linear-gradient(#000c,#0000);transition:background .3s}
+nav.solid{background:#141414}
+nav .logo{font-size:30px}
+nav .ver{font-size:10px;color:#888;margin-left:-8px;align-self:flex-end;padding-bottom:3px}
+nav .sp{flex:1}
+nav .ib{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:20px}
+nav .ib:active{background:#fff2}
+.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+#hero{position:relative;min-height:62vh;display:flex;align-items:flex-end;padding:0 16px 28px;overflow:hidden}
+#hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 40%,#141414 98%),linear-gradient(90deg,#000a,#0000 70%)}
+#hero .in{position:relative;z-index:2;max-width:560px}
+#hero h1{font-size:clamp(30px,8vw,56px);margin:0 0 6px;line-height:1.02;font-weight:800;text-shadow:0 2px 12px #000a}
+#hero .sub{color:#d2d2d2;font-size:14px;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:6px;font-weight:700;font-size:16px}
+.btn.w{background:#fff;color:#000}.btn.g{background:#6d6d6eb3;color:#fff}.btn.r{background:#E50914;color:#fff}
+.btn:active{opacity:.7}.btn[disabled]{opacity:.4}
+.row{margin:18px 0 6px}
+.row h2{font-size:17px;font-weight:700;margin:0 0 8px 16px}
+.strip{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.strip::-webkit-scrollbar{display:none}
+.card{position:relative;flex:0 0 auto;width:clamp(104px,29vw,168px);aspect-ratio:2/3;border-radius:5px;overflow:hidden;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;text-align:left}
+.card:active{transform:scale(.97)}
+.card .ct{font-weight:800;font-size:clamp(13px,3.6vw,18px);line-height:1.08;text-shadow:0 1px 6px #000c;word-break:break-word}
+.card .cy{font-size:11px;color:#ddd;margin-top:2px}
+.card .bd{position:absolute;top:6px;right:6px;background:#000a;border-radius:50%;width:22px;height:22px;display:grid;place-items:center;font-size:12px}
+.card .pb{position:absolute;left:0;right:0;bottom:0;height:3px;background:#fff3}.card .pb i{display:block;height:100%;background:#E50914}
+.card::before{content:"F";position:absolute;top:6px;left:8px;font:900 15px Impact,sans-serif;color:#E50914;opacity:.9}
+#empty{padding:130px 24px 20px;text-align:center;color:#bbb}
+#empty .logo{font-size:56px;margin-bottom:14px}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,30px);background:#333;color:#fff;padding:10px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.ov{position:fixed;inset:0;z-index:50;background:#000a;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.panel{background:#181818;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:14px 14px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.ov{align-items:center}.panel{border-radius:14px}}
+.dhead{position:relative;height:180px;display:flex;align-items:flex-end;padding:14px 16px}
+.dhead::after{content:"";position:absolute;inset:0;background:linear-gradient(#0000 30%,#181818)}
+.dhead h2{position:relative;z-index:2;margin:0;font-size:26px;line-height:1.05}
+.x{position:absolute;top:10px;right:10px;z-index:3;width:34px;height:34px;border-radius:50%;background:#181818cc;font-size:16px}
+.pad{padding:0 16px}
+.meta{color:#aaa;font-size:14px;margin:10px 0}
+.bar{height:6px;background:#333;border-radius:3px;overflow:hidden;margin:8px 0 4px}.bar i{display:block;height:100%;width:0;background:#E50914;transition:width .25s}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.note{color:#777;font-size:12px;word-break:break-all}
+.panel h3{margin:0 0 4px}
+.panel label{display:block;font-size:13px;color:#aaa;margin:14px 0 4px}
+.panel input[type=text]{width:100%;padding:11px;border-radius:6px;border:1px solid #444;background:#0d0d0d;color:#fff;font-size:16px}
+.panel ol{padding-left:20px;color:#bbb;font-size:13px;line-height:1.5}
+code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break:break-all;user-select:all}
+#player{position:fixed;inset:0;z-index:80;background:#000;display:none}
+#player.on{display:block}
+#player video{width:100%;height:100%;background:#000}
+#player .pt{position:absolute;top:calc(8px + env(safe-area-inset-top));left:10px;right:10px;display:flex;align-items:center;gap:10px;pointer-events:none}
+#player .pt button{pointer-events:auto;background:#000a;border-radius:20px;padding:8px 14px;font-weight:700}
+#player .pt span{font-weight:700;text-shadow:0 1px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<nav id="nav">
+  <div class="logo">Fredflix</div><div class="ver">v2</div><div class="sp"></div>
+  <button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
+  <button class="ib" id="setBtn" title="Settings">⚙</button>
+</nav>
+<main id="main"></main>
+
+<div class="ov" id="ovDetail"><div class="panel" id="detail"></div></div>
+<div class="ov" id="ovSet"><div class="panel" id="settings"></div></div>
+<div id="player">
+  <video id="vid" controls></video>
+  <div class="pt"><button id="pClose">✕ Close</button><span id="pTitle"></span></div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ===================== Fredflix v2 ===================== */
+// Paste your Dropbox app key between the quotes. Leave blank to be asked for it in Settings.
+const DROPBOX_APP_KEY = "";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS=(k,v)=>{try{if(v===undefined){const x=localStorage.getItem(k);return x?JSON.parse(x):null}
+  if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+const VIDEO_EXT=['mp4','m4v','mov','mkv','webm','avi'];
+const MIME={mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm',mkv:'video/x-matroska',avi:'video/x-msvideo'};
+const CHUNK=8<<20;
+const fmtSize=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':(b/1e6).toFixed(0)+' MB';
+
+/* ---------- toast ---------- */
+let toastT;function toast(m,ms=3000){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms)}
+
+/* ---------- IndexedDB ---------- */
+const dbp=new Promise((res,rej)=>{const r=indexedDB.open('fredflix',1);
+  r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('meta',{keyPath:'id'});d.createObjectStore('chunks')};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const idb=(store,mode,fn)=>dbp.then(d=>new Promise((res,rej)=>{
+  const t=d.transaction(store,mode),s=t.objectStore(store),r=fn(s);
+  t.oncomplete=()=>res(r&&'result' in r?r.result:undefined);t.onerror=t.onabort=()=>rej(t.error)}));
+const metaAll=()=>idb('meta','readonly',s=>s.getAll());
+const metaPut=m=>idb('meta','readwrite',s=>s.put(m));
+const metaDel=id=>idb('meta','readwrite',s=>s.delete(id));
+const chunkPut=(id,i,b)=>idb('chunks','readwrite',s=>s.put(b,[id,i]));
+const chunksGet=id=>idb('chunks','readonly',s=>s.getAll(IDBKeyRange.bound([id,0],[id,1e9])));
+const chunksDel=id=>idb('chunks','readwrite',s=>s.delete(IDBKeyRange.bound([id,0],[id,1e9])));
+
+/* ---------- state ---------- */
+let items=[];                       // catalog
+const active={};                    // id -> {ctl,bytes}
+let queue=[];                       // ids waiting
+const interrupted=new Set();
+const prog=()=>LS('ff_prog')||{};
+const cfg=()=>({key:DROPBOX_APP_KEY||LS('ff_key')||'',folder:LS('ff_folder')||''});
+
+/* ---------- title helpers ---------- */
+function parseName(name){
+  const ext=(name.split('.').pop()||'').toLowerCase();
+  let b=name.replace(/\.[^.]+$/,'').replace(/[\[\(\{][^\]\)\}]*[\]\)\}]/g,m=>/^\(?(19|20)\d{2}\)?$/.test(m.replace(/[\[\]{}]/g,''))?m:' ');
+  b=b.replace(/[._]+/g,' ');
+  const ym=[...b.matchAll(/\b(19|20)\d{2}\b/g)].pop();let year='';
+  if(ym&&ym.index>0){year=ym[0];b=b.slice(0,ym.index)}
+  b=b.replace(/\b(480p|720p|1080p|2160p|4k|uhd|bluray|blu-ray|brrip|bdrip|webrip|web-dl|dvdrip|x264|x265|hevc|h264|h265|hdr|aac|remux)\b.*$/i,'');
+  b=b.replace(/[()\-\s]+$/,'').replace(/\s+/g,' ').trim()||name;
+  return {title:b,year,ext};
+}
+function hue(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return h%360}
+const grad=t=>{const h=hue(t);return `linear-gradient(160deg,hsl(${h} 55% 34%),hsl(${(h+45)%360} 60% 11%))`};
+
+/* ---------- Dropbox auth (PKCE) ---------- */
+const redirectUri=()=>location.origin+location.pathname;
+const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function startAuth(manual){
+  const {key}=cfg();if(!key){toast('Enter your Dropbox app key first');return}
+  const ver=b64u(crypto.getRandomValues(new Uint8Array(48)));
+  const chal=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+  LS('ff_ver',ver);LS('ff_manual',!!manual);
+  const p=new URLSearchParams({client_id:key,response_type:'code',code_challenge:chal,code_challenge_method:'S256',token_access_type:'offline'});
+  if(!manual)p.set('redirect_uri',redirectUri());
+  location.href='https://www.dropbox.com/oauth2/authorize?'+p;
+}
+async function exchange(code,useRedirect){
+  const body=new URLSearchParams({code,grant_type:'authorization_code',code_verifier:LS('ff_ver')||'',client_id:cfg().key});
+  if(useRedirect)body.set('redirect_uri',redirectUri());
+  const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body});
+  const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.error||'Auth failed');
+  LS('ff_auth',{access:j.access_token,refresh:j.refresh_token,exp:Date.now()+j.expires_in*1000});
+}
+async function token(){
+  const a=LS('ff_auth');if(!a)throw new Error('Not connected to Dropbox');
+  if(Date.now()<a.exp-60000)return a.access;
+  const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',
+    body:new URLSearchParams({grant_type:'refresh_token',refresh_token:a.refresh,client_id:cfg().key})});
+  const j=await r.json();if(!r.ok)throw new Error(j.error_description||'Auth refresh failed');
+  a.access=j.access_token;a.exp=Date.now()+j.expires_in*1000;LS('ff_auth',a);return a.access;
+}
+async function dbx(ep,body){
+  const t=await token();
+  const r=await fetch('https://api.dropboxapi.com/2/'+ep,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw new Error('Dropbox: '+(await r.text()).slice(0,160));
+  return r.json();
+}
+
+/* ---------- sync catalog ---------- */
+let syncing=false;
+async function sync(silent){
+  if(syncing)return;
+  if(!LS('ff_auth')){if(!silent)toast('Connect Dropbox in Settings first');return}
+  if(!navigator.onLine){if(!silent)toast('Offline — showing your downloaded movies');return}
+  syncing=true;$('#syncBtn').classList.add('spin');
+  try{
+    const folder=cfg().folder.trim();
+    const path=folder?('/'+folder.replace(/^\/+|\/+$/g,'')):'';
+    let r=await dbx('files/list_folder',{path,recursive:true,limit:2000}),ents=r.entries;
+    while(r.has_more){r=await dbx('files/list_folder/continue',{cursor:r.cursor});ents=ents.concat(r.entries)}
+    const remote=ents.filter(e=>e['.tag']==='file'&&VIDEO_EXT.includes((e.name.split('.').pop()||'').toLowerCase()));
+    const old=new Map(items.map(m=>[m.id,m]));const seen=new Set();
+    for(const e of remote){
+      seen.add(e.id);const o=old.get(e.id);const pn=parseName(e.name);
+      const m=Object.assign({dl:'none',bytes:0,chunks:0},o||{},{id:e.id,path:e.path_display,name:e.name,size:e.size,rev:e.rev,missing:false,...pn});
+      await metaPut(m);
+    }
+    for(const m of old.values()){
+      if(seen.has(m.id))continue;
+      if(m.dl==='done'||m.dl==='partial'){m.missing=true;await metaPut(m)}
+      else await metaDel(m.id);
+    }
+    LS('ff_last',Date.now());
+    items=await metaAll();render();
+    if(!silent)toast(`Synced — ${remote.length} movie${remote.length===1?'':'s'} in Dropbox`);
+  }catch(e){toast(e.message,5000)}
+  finally{syncing=false;$('#syncBtn').classList.remove('spin')}
+}
+
+/* ---------- downloads ---------- */
+let wake=null;
+async function lockScreen(){try{if('wakeLock' in navigator&&!wake){wake=await navigator.wakeLock.request('screen');wake.addEventListener('release',()=>wake=null)}}catch(e){}}
+function unlockScreen(){if(wake&&!Object.keys(active).length&&!queue.length){wake.release();wake=null}}
+function enqueue(id){
+  if(active[id]||queue.includes(id))return;
+  queue.push(id);interrupted.delete(id);paint();pump();
+}
+async function pump(){
+  if(Object.keys(active).length||!queue.length){unlockScreen();return}
+  const id=queue.shift();const m=items.find(x=>x.id===id);if(!m){pump();return}
+  await lockScreen();await runDownload(m);pump();
+}
+async function persistStorage(){try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist()}catch(e){}}
+async function runDownload(m){
+  const ctl=new AbortController();active[m.id]={ctl,bytes:m.bytes||0};paint();
+  persistStorage();
+  let tick=0;const ui=()=>{const n=Date.now();if(n-tick>300){tick=n;paint(true)}};
+  try{
+    const t=await token();
+    let have=m.bytes||0,idx=m.chunks||0;
+    const headers={Authorization:'Bearer '+t,'Dropbox-API-Arg':JSON.stringify({path:m.id})};
+    const url='https://content.dropboxapi.com/2/files/download';
+    let res;
+    if(have>0){
+      try{res=await fetch(url,{method:'POST',headers:{...headers,Range:'bytes='+have+'-'},signal:ctl.signal})}
+      catch(e){if(e.name==='AbortError')throw e;res=null}
+      if(!res||res.status!==206){await chunksDel(m.id);have=0;idx=0;m.bytes=0;m.chunks=0;res=null}
+    }
+    if(!res)res=await fetch(url,{method:'POST',headers,signal:ctl.signal});
+    if(!res.ok)throw new Error('Dropbox '+res.status+' '+(await res.text()).slice(0,100));
+    const rd=res.body.getReader();let buf=[],bl=0;
+    const flush=async()=>{if(!bl)return;const b=new Blob(buf);buf=[];bl=0;
+      await chunkPut(m.id,idx++,b);have+=b.size;m.bytes=have;m.chunks=idx;m.dl='partial';await metaPut(m)};
+    for(;;){
+      const {done,value}=await rd.read();if(done)break;
+      buf.push(value);bl+=value.length;active[m.id].bytes=have+bl;ui();
+      if(bl>=CHUNK)await flush();
+    }
+    await flush();
+    if(m.bytes<m.size)throw new Error('Download incomplete');
+    m.dl='done';await metaPut(m);toast('Downloaded: '+m.title);
+  }catch(e){
+    if(e.name==='AbortError'){m.dl=m.bytes>0?'partial':'none';await metaPut(m)}
+    else{interrupted.add(m.id);toast('Paused: '+m.title+' ('+(e.message||'network')+'). Will resume when you return.',5000)}
+  }finally{delete active[m.id];paint()}
+}
+function pauseDl(id){queue=queue.filter(x=>x!==id);if(active[id])active[id].ctl.abort();else paint()}
+async function removeDl(id){
+  const m=items.find(x=>x.id===id);if(!m)return;
+  pauseDl(id);await new Promise(r=>setTimeout(r,50));
+  await chunksDel(id);
+  if(m.missing){await metaDel(id);items=items.filter(x=>x.id!==id)}
+  else{m.dl='none';m.bytes=0;m.chunks=0;await metaPut(m)}
+  paint();toast('Removed from this device');
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible'){
+    for(const id of [...interrupted])enqueue(id);
+    if(LS('ff_auth')&&Date.now()-(LS('ff_last')||0)>10*60*1000)sync(true);
+  }
+});
+
+/* ---------- rendering ---------- */
+function status(m){
+  if(active[m.id])return 'downloading';if(queue.includes(m.id))return 'queued';return m.dl;
+}
+function cardHTML(m){
+  const p=prog()[m.id];const pct=p&&p.d?Math.min(100,p.t/p.d*100):0;
+  const bd=m.dl==='done'?'<div class="bd">✓</div>':(m.dl==='partial'||active[m.id])?'<div class="bd">⬇</div>':'';
+  return `<button class="card" data-id="${esc(m.id)}" style="background:${grad(m.title)}"><div class="ct">${esc(m.title)}</div>${m.year?`<div class="cy">${esc(m.year)}</div>`:''}${bd}${pct>1?`<div class="pb"><i style="width:${pct}%"></i></div>`:''}</button>`;
+}
+function rowHTML(title,list){return list.length?`<section class="row"><h2>${esc(title)}</h2><div class="strip">${list.map(cardHTML).join('')}</div></section>`:''}
+function featured(){
+  const P=prog();
+  const cont=items.filter(m=>P[m.id]&&P[m.id].t>5&&P[m.id].t<P[m.id].d*.95&&m.dl==='done').sort((a,b)=>P[b.id].ts-P[a.id].ts);
+  if(cont.length)return cont[0];
+  const dl=items.filter(m=>m.dl==='done');const pool=dl.length?dl:items;
+  if(!pool.length)return null;
+  const day=Math.floor(Date.now()/864e5);return pool[day%pool.length];
+}
+function render(){
+  const main=$('#main');
+  if(!items.length){
+    main.innerHTML=`<div id="empty"><div class="logo">Fredflix</div><p>${LS('ff_auth')?'No movies found yet. Tap ⟳ to sync your Dropbox folder.':'Welcome! Open ⚙ Settings to connect your Dropbox.'}</p><button class="btn r" id="emptyBtn">${LS('ff_auth')?'⟳ Sync now':'⚙ Open Settings'}</button></div>`;
+    $('#emptyBtn').onclick=()=>LS('ff_auth')?sync():openSettings();return;
+  }
+  const P=prog();const f=featured();
+  const cont=items.filter(m=>P[m.id]&&P[m.id].t>5&&P[m.id].t<P[m.id].d*.95).sort((a,b)=>P[b.id].ts-P[a.id].ts);
+  const sort=a=>a.slice().sort((x,y)=>x.title.localeCompare(y.title));
+  const down=sort(items.filter(m=>m.dl==='done'));
+  const rest=sort(items.filter(m=>m.dl!=='done'));
+  let h='';
+  if(f){
+    const fp=P[f.id];const resume=fp&&fp.t>5&&fp.t<fp.d*.95;
+    h+=`<section id="hero" style="background:${grad(f.title)}"><div class="in"><h1>${esc(f.title)}</h1><div class="sub">${esc([f.year,f.ext.toUpperCase(),fmtSize(f.size),f.dl==='done'?'Downloaded':'In Dropbox'].filter(Boolean).join('  •  '))}</div><button class="btn w" data-play="${esc(f.id)}">▶ ${resume?'Resume':'Play'}</button> <button class="btn g" data-id="${esc(f.id)}">ⓘ Info</button></div></section>`;
+  }
+  h+=rowHTML('Continue Watching',cont)+rowHTML('Downloaded to this device',down)+rowHTML('In Dropbox — tap to download',rest);
+  const last=LS('ff_last');
+  h+=`<p style="text-align:center;color:#666;font-size:12px;margin-top:26px">${items.length} movies • ${down.length} on this device${last?' • synced '+new Date(last).toLocaleString():''}</p>`;
+  main.innerHTML=h;
+}
+function paint(light){
+  if(!light)render();
+  paintSheet();
+}
+
+/* ---------- detail sheet ---------- */
+let sheetId=null;
+function openDetail(id){sheetId=id;$('#ovDetail').classList.add('on');paintSheet(true)}
+function closeDetail(){sheetId=null;$('#ovDetail').classList.remove('on')}
+function paintSheet(full){
+  if(!sheetId)return;
+  const m=items.find(x=>x.id===sheetId);if(!m){closeDetail();return}
+  const st=status(m);const a=active[m.id];
+  const bytes=a?a.bytes:(m.bytes||0);const pct=m.size?Math.min(100,bytes/m.size*100):0;
+  const d=$('#detail');
+  const showBar=st==='downloading'||st==='queued'||st==='partial';
+  const label={done:'Downloaded — available offline',downloading:'Downloading… '+pct.toFixed(0)+'% ('+fmtSize(bytes)+' of '+fmtSize(m.size)+')',queued:'Waiting in queue…',partial:'Partially downloaded — '+pct.toFixed(0)+'%',none:'Not downloaded'}[st];
+  if(!full&&d.dataset.id===m.id&&d.dataset.st===st){
+    d.querySelector('.bar i').style.width=pct+'%';d.querySelector('.lbl').textContent=label;return;
+  }
+  d.dataset.id=m.id;d.dataset.st=st;
+  let btns='';
+  if(st==='done')btns=`<button class="btn w" data-play="${esc(m.id)}">▶ Play</button><button class="btn g" data-act="remove" data-id="${esc(m.id)}">🗑 Remove download</button>`;
+  else if(st==='downloading'||st==='queued')btns=`<button class="btn g" data-act="pause" data-id="${esc(m.id)}">⏸ Pause</button>`;
+  else btns=`<button class="btn r" data-act="dl" data-id="${esc(m.id)}">⬇ ${st==='partial'?'Resume download':'Download'}</button><button class="btn w" data-play="${esc(m.id)}">▶ Stream</button>${st==='partial'?`<button class="btn g" data-act="remove" data-id="${esc(m.id)}">🗑 Discard</button>`:''}`;
+  const warn=!['mp4','m4v','mov'].includes(m.ext)?`<p class="note" style="color:#e8a33d">⚠ .${esc(m.ext)} files often won't play on iPhone/iPad. MP4 or M4V (H.264) works best.</p>`:'';
+  d.innerHTML=`<div class="dhead" style="background:${grad(m.title)}"><button class="x" data-act="close">✕</button><h2>${esc(m.title)}</h2></div>
+  <div class="pad"><div class="meta">${esc([m.year,m.ext.toUpperCase(),fmtSize(m.size)].filter(Boolean).join('  •  '))}</div>
+  <div class="lbl" style="font-size:14px">${label}</div>
+  ${showBar?`<div class="bar"><i style="width:${pct}%"></i></div>`:'<div class="bar" style="visibility:hidden"><i></i></div>'}
+  <div class="btns">${btns}</div>${warn}
+  <p class="note">${esc(m.path)}${m.missing?'<br>⚠ No longer in Dropbox':''}</p></div>`;
+}
+
+/* ---------- settings ---------- */
+function openSettings(){
+  const c=cfg(),connected=!!LS('ff_auth');
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v2</span></h2></div>
+  <div class="pad">
+  <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
+  ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
+  <label>Movie folder (blank = whole app folder)</label><input type="text" id="sFolder" value="${esc(c.folder)}" autocapitalize="off" autocorrect="off" placeholder="e.g. Movies">
+  <div class="btns"><button class="btn r" data-act="connect">${connected?'Sign in again':'Sign in with Dropbox'}</button><button class="btn g" data-act="connectManual">Use code instead</button>${connected?'<button class="btn g" data-act="disconnect">Disconnect</button>':''}</div>
+  <div id="codeBox" style="display:none"><label>Paste the code Dropbox gave you</label><input type="text" id="sCode" autocapitalize="off" autocorrect="off"><div class="btns"><button class="btn w" data-act="submitCode">Finish</button></div></div>
+  ${DROPBOX_APP_KEY?'':`<label>Redirect URI to add in the Dropbox App Console</label><code>${esc(redirectUri())}</code>`}
+  <h3 style="margin-top:22px">Storage</h3><div id="stor" class="meta">Checking…</div>
+  <div class="btns"><button class="btn g" data-act="persist">Ask iOS to keep my files</button><button class="btn g" data-act="wipe">Delete all downloads</button></div>
+  ${DROPBOX_APP_KEY?'':`<h3 style="margin-top:22px">One-time Dropbox setup</h3>
+  <ol><li>Go to dropbox.com/developers/apps → Create app → Scoped access → <b>App folder</b> → name it e.g. “Fredflix”.</li>
+  <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
+  <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
+  <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
+  <p class="note">Fredflix v2 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  $('#ovSet').classList.add('on');
+  if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
+    const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
+  else $('#stor').textContent='Storage info unavailable.';
+}
+function saveCfg(){if($('#sKey'))LS('ff_key',$('#sKey').value.trim());LS('ff_folder',($('#sFolder')||{}).value?.trim()||'')}
+
+/* ---------- player ---------- */
+const vid=$('#vid');let curId=null,curUrl=null,lastSave=0;
+async function play(id){
+  const m=items.find(x=>x.id===id);if(!m)return;
+  try{
+    let src;
+    if(m.dl==='done'){
+      toast('Loading…',1500);
+      const parts=await chunksGet(id);
+      curUrl=URL.createObjectURL(new Blob(parts,{type:MIME[m.ext]||'video/mp4'}));src=curUrl;
+    }else{
+      if(!navigator.onLine){toast('You\'re offline — download it first to watch offline');return}
+      toast('Streaming from Dropbox…',2000);
+      src=(await dbx('files/get_temporary_link',{path:m.id})).link;
+    }
+    curId=id;$('#pTitle').textContent=m.title;$('#player').classList.add('on');
+    closeDetail();
+    vid.src=src;
+    const p=prog()[id];
+    vid.onloadedmetadata=()=>{if(p&&p.t>5&&p.t<vid.duration*.95)vid.currentTime=p.t};
+    vid.onerror=()=>toast('This file can\'t be played on this device (format/codec).',5000);
+    await vid.play().catch(()=>{});
+  }catch(e){toast(e.message,5000)}
+}
+function saveProg(force){
+  if(!curId||!vid.duration)return;const n=Date.now();if(!force&&n-lastSave<4000)return;lastSave=n;
+  const P=prog();P[curId]={t:vid.currentTime,d:vid.duration,ts:n};LS('ff_prog',P);
+}
+vid.addEventListener('timeupdate',()=>saveProg(false));
+vid.addEventListener('pause',()=>saveProg(true));
+vid.addEventListener('ended',()=>{if(curId){const P=prog();P[curId]={t:vid.duration,d:vid.duration,ts:Date.now()};LS('ff_prog',P)}});
+function closePlayer(){
+  saveProg(true);vid.pause();vid.removeAttribute('src');vid.load();
+  if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null}
+  curId=null;$('#player').classList.remove('on');render();
+}
+$('#pClose').onclick=closePlayer;
+
+/* ---------- events ---------- */
+document.addEventListener('click',async e=>{
+  const pl=e.target.closest('[data-play]');if(pl){play(pl.dataset.play);return}
+  const ac=e.target.closest('[data-act]');
+  if(ac){
+    const a=ac.dataset.act,id=ac.dataset.id;
+    if(a==='close')closeDetail();
+    else if(a==='dl')enqueue(id);
+    else if(a==='pause')pauseDl(id);
+    else if(a==='remove')removeDl(id);
+    else if(a==='closeSet')$('#ovSet').classList.remove('on');
+    else if(a==='connect'){saveCfg();startAuth(false)}
+    else if(a==='connectManual'){saveCfg();$('#codeBox').style.display='block';startManual()}
+    else if(a==='submitCode'){
+      try{await exchange($('#sCode').value.trim(),false);$('#ovSet').classList.remove('on');toast('Connected!');sync()}catch(err){toast(err.message,5000)}
+    }
+    else if(a==='disconnect'){LS('ff_auth',null);toast('Disconnected');openSettings()}
+    else if(a==='persist'){const ok=await navigator.storage?.persist?.();toast(ok?'Storage marked persistent':'Browser declined — add Fredflix to your Home Screen to improve this',4000)}
+    else if(a==='wipe'){
+      if(!confirm('Delete every downloaded movie from this device?'))return;
+      for(const m of items){await chunksDel(m.id);if(m.missing)await metaDel(m.id);else{m.dl='none';m.bytes=0;m.chunks=0;await metaPut(m)}}
+      items=await metaAll();render();openSettings();toast('All downloads deleted');
+    }
+    return;
+  }
+  const card=e.target.closest('[data-id]');if(card&&card.classList.contains('card')||card&&card.classList.contains('btn')){openDetail(card.dataset.id);return}
+  if(e.target.id==='ovDetail')closeDetail();
+  if(e.target.id==='ovSet')$('#ovSet').classList.remove('on');
+});
+// manual-code flow: open the Dropbox page in a new tab, user pastes the code back
+async function startManual(){
+  const {key}=cfg();if(!key){toast('Enter your Dropbox app key first');return}
+  const ver=b64u(crypto.getRandomValues(new Uint8Array(48)));
+  const chal=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
+  LS('ff_ver',ver);
+  const p=new URLSearchParams({client_id:key,response_type:'code',code_challenge:chal,code_challenge_method:'S256',token_access_type:'offline'});
+  window.open('https://www.dropbox.com/oauth2/authorize?'+p,'_blank');
+}
+$('#syncBtn').onclick=()=>sync();
+$('#setBtn').onclick=openSettings;
+addEventListener('scroll',()=>$('#nav').classList.toggle('solid',scrollY>40),{passive:true});
+
+/* ---------- app icon (drawn at load) ---------- */
+(function(){const c=document.createElement('canvas');c.width=c.height=180;const x=c.getContext('2d');
+  x.fillStyle='#141414';x.fillRect(0,0,180,180);x.fillStyle='#E50914';x.font='900 140px Impact,Arial Black,sans-serif';
+  x.textAlign='center';x.textBaseline='middle';x.fillText('F',90,98);
+  const u=c.toDataURL('image/png');for(const r of ['apple-touch-icon','icon']){const l=document.createElement('link');l.rel=r;l.href=u;document.head.appendChild(l)}})();
+
+/* ---------- boot ---------- */
+(async()=>{
+  items=await metaAll();
+  // partial downloads from a previous session show as partial; normalize stale states
+  const q=new URLSearchParams(location.search);
+  if(q.get('code')){
+    try{await exchange(q.get('code'),true);toast('Dropbox connected!')}catch(e){toast(e.message,6000)}
+    history.replaceState(null,'',location.pathname);
+  }else if(q.get('error')){history.replaceState(null,'',location.pathname)}
+  render();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(LS('ff_auth'))sync(true);
+})();
+</script>
+</body>
+</html>

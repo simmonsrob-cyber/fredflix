@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v12</title>
+<title>Fredflix v13</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -98,13 +98,18 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 #rq .up.on{background:#e50914;border-color:#e50914;color:#fff}
 #rq .ck{width:38px;height:38px;border-radius:50%;border:2px solid #46d369;background:none;color:#46d369;font-size:18px;font-weight:900}
 #rq .none{font-size:13px;color:#888;margin:6px 0 0}
-.card .ce{display:none}.card.hasp .ce{display:block;position:absolute;left:0;right:0;bottom:0;background:#000b;font-size:11px;padding:3px 6px;font-weight:700}
+.card .ce{display:block;margin-top:4px;font-size:12px;font-weight:700;line-height:1.15;text-shadow:0 1px 4px #000}.card.hasp .ce{position:absolute;left:0;right:0;bottom:0;margin:0;background:#000c;padding:4px 6px}
+.eplist{padding:6px 4% 10px}
+.erow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #262626;cursor:pointer}
+.erow .eth{flex:0 0 auto;width:92px;height:52px;border-radius:4px;background-size:cover;background-position:center}
+.erow .etx{flex:1;min-width:0}.erow .etx b{display:block;font-size:14px;line-height:1.2}.erow .etx span{display:block;font-size:11px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.erow .eb{font-size:11px;font-weight:700;padding:3px 7px;border-radius:10px;background:#333;white-space:nowrap}.erow .eb.on{background:#1e8e3e}
 .card.hasp .ct,.card.hasp .cy,.card.hasp::before{display:none}
 </style>
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v12</div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v13</div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -120,7 +125,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v12 ===================== */
+/* ===================== Fredflix v13 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -175,15 +180,16 @@ function tvInfo(name,path){
   const base=name.replace(/\.[^.]+$/,'').replace(/[._]+/g,' ');
   const dirs=(path||'').split('/');dirs.pop();
   const isSF=p=>/^(season|series)\s*\d+$|^s\d+$/i.test(p);
+  const sfDir=dirs.slice().reverse().find(isSF);
   let m,season=0,episode=0,idx=-1;
   if(m=base.match(/\bS(\d{1,2})\s?E(\d{1,3})\b/i)){season=+m[1];episode=+m[2];idx=m.index}
   else if(m=base.match(/\b(\d{1,2})x(\d{2,3})\b/i)){season=+m[1];episode=+m[2];idx=m.index}
   else if(m=base.match(/\b(?:season|series)\s?(\d{1,2})\b(?:\W+(?:episode|ep|e)\s?(\d{1,3})\b)?/i)||base.match(/\bS(\d{1,2})\b(?:\W+(?:episode|ep|e)\s?(\d{1,3})\b)?/i)){season=+m[1];episode=+(m[2]||0);idx=m.index}
+  else if(m=base.match(/\b(?:episode|ep|e)\s?(\d{1,3})\b/i)){season=sfDir?+(sfDir.match(/\d+/)[0]):1;episode=+m[1];idx=m.index}
   else{
-    const sf=dirs.slice().reverse().find(isSF);
-    if(!sf)return {season:0,episode:0,show:''};
-    const em=base.match(/\b(?:episode|ep)\s?(\d{1,3})\b/i)||base.match(/^\s*(\d{1,3})\b/);
-    season=+(sf.match(/\d+/)[0]);episode=em?+em[1]:0;idx=0;
+    if(!sfDir)return {season:0,episode:0,show:''};
+    const em=base.match(/^\s*(\d{1,3})\b/);
+    season=+(sfDir.match(/\d+/)[0]);episode=em?+em[1]:0;idx=0;
   }
   let show=base.slice(0,idx).replace(/[\s\-–(\[]+$/,'').trim();
   if(!show){for(let i=dirs.length-1;i>=0;i--){if(dirs[i]&&!isSF(dirs[i])){show=dirs[i];break}}}
@@ -234,8 +240,48 @@ async function wikiMeta(m){
   const cur=items.find(x=>x.id===m.id);if(!cur)return false;
   cur.meta=meta;cur.posterBlob=pb;cur.backBlob=null;cur.metaFail=false;await metaPut(cur);return true;
 }
+async function urlBlob(u){if(!u)return null;if(imgCache[u])return imgCache[u];try{const r=await fetch(u);if(r.ok)return imgCache[u]=await r.blob()}catch(e){}return null}
+const https=u=>(u||'').replace(/^http:/,'https:');
+const tvmCache={};
+async function tvmazeMeta(m){
+  const nq=wnorm(m.show);let j=tvmCache[nq];
+  if(j===undefined){
+    try{const r=await fetch('https://api.tvmaze.com/singlesearch/shows?q='+encodeURIComponent(m.show)+'&embed[]=episodes&embed[]=seasons');j=r.ok?await r.json():null}catch(e){j=null}
+    tvmCache[nq]=j;
+  }
+  if(!j)return false;
+  const nn=wnorm(j.name);if(!(nn===nq||nn.includes(nq)||nq.includes(nn)))return false;
+  const eps=(j._embedded&&j._embedded.episodes)||[],seas=(j._embedded&&j._embedded.seasons)||[];
+  const ep=m.episode?eps.find(e=>e.season===m.season&&e.number===m.episode):null;
+  const se=seas.find(x=>x.number===m.season);
+  const strip=h=>(h||'').replace(/<[^>]*>/g,'').trim();
+  const pu=https((se&&se.image&&se.image.medium)||(j.image&&j.image.medium)||'');
+  const eu=https(ep&&ep.image?ep.image.medium:'');
+  const meta={type:'tv',title:j.name,year:(j.premiered||'').slice(0,4),epName:ep?ep.name:'',overview:strip(ep&&ep.summary)||strip(se&&se.summary)||strip(j.summary),rating:(j.rating&&j.rating.average)||0,runtime:(ep&&ep.runtime)||j.runtime||0,genres:j.genres||[],pu,eu,src:'tvmaze',s11:1};
+  const pb=await urlBlob(pu);
+  const cur=items.find(x=>x.id===m.id);if(!cur)return false;
+  cur.meta=meta;cur.posterBlob=pb;cur.backBlob=null;cur.metaFail=false;await metaPut(cur);return true;
+}
+async function itunesMeta(m){
+  const q=m.matchQ||m.title;const nq=wnorm(q);
+  const j=await fetch('https://itunes.apple.com/search?media=movie&entity=movie&limit=10&term='+encodeURIComponent(q)).then(r=>r.json());
+  const res=j.results||[];const yr=x=>(x.releaseDate||'').slice(0,4);
+  let ex=res.filter(x=>wnorm(x.trackName||'')===nq);
+  if(m.year&&ex.length>1){const y=ex.filter(x=>yr(x)===m.year);if(y.length)ex=y}
+  if(!ex.length&&m.year)ex=res.filter(x=>wnorm(x.trackName||'').startsWith(nq)&&yr(x)===m.year);
+  const hit=ex[0];if(!hit)return false;
+  const pu=https((hit.artworkUrl100||'').replace('100x100bb','400x600bb'));
+  const meta={type:'movie',title:hit.trackName,year:yr(hit),overview:hit.longDescription||hit.shortDescription||'',rating:0,runtime:hit.trackTimeMillis?Math.round(hit.trackTimeMillis/60000):0,genres:hit.primaryGenreName?[hit.primaryGenreName]:[],pu,src:'itunes'};
+  const pb=await urlBlob(pu);
+  const cur=items.find(x=>x.id===m.id);if(!cur)return false;
+  cur.meta=meta;cur.posterBlob=pb;cur.backBlob=null;cur.metaFail=false;await metaPut(cur);return true;
+}
 async function fetchMeta(m){
-  if(!tmdbKey())return wikiMeta(m);
+  if(!tmdbKey()){
+    let ok=false;try{ok=(m.season&&m.show)?await tvmazeMeta(m):await itunesMeta(m)}catch(e){ok=false}
+    if(ok)return true;
+    return wikiMeta(m);
+  }
   let meta,pp=null,bp=null;
   if(m.season&&m.show){
     let sh=showCache[m.show];
@@ -261,11 +307,11 @@ let metaBusy=false;
 async function fetchAllMeta(force){
   if(metaBusy||!navigator.onLine)return;metaBusy=true;
   try{
-    const todo=items.filter(m=>!m.missing&&(force||(!m.meta&&(!m.metaFail||m.metaFail<12))||(tmdbKey()&&m.meta&&m.meta.type==='tv'&&!m.meta.s11)));
+    const todo=items.filter(m=>!m.missing&&(force||(!m.meta&&(!m.metaFail||m.metaFail<13))||(!tmdbKey()&&m.meta&&m.meta.src==='wiki'&&!m.t13)||(tmdbKey()&&m.meta&&m.meta.type==='tv'&&!m.meta.s11)));
     let n=0,bad=0;
     for(const m of todo){
-      n++;
-      try{if(!(await fetchMeta(m))){const cur=items.find(x=>x.id===m.id);if(cur){cur.metaFail=12;await metaPut(cur)}bad++}}
+      n++;m.t13=1;
+      try{if(!(await fetchMeta(m))){const cur=items.find(x=>x.id===m.id);if(cur){cur.metaFail=13;await metaPut(cur)}bad++}}
       catch(e){if(/401|403/.test(e.message)){toast('TMDB key rejected — check it in Settings',5000);break}bad++}
       if(n%4===0||n===todo.length){render();toast('Getting info '+n+'/'+todo.length,1500)}
     }
@@ -418,17 +464,24 @@ document.addEventListener('visibilitychange',()=>{
 function status(m){
   if(active[m.id])return 'downloading';if(queue.includes(m.id))return 'queued';return m.dl;
 }
+function epLabel(m){const a=m.season?('S'+m.season+(m.episode?' · E'+m.episode:'')):'';const n=m.meta&&m.meta.epName?m.meta.epName:'';return a+(n?' — '+n:'')}
+function epRowHTML(m){
+  const a=active[m.id];const bytes=a?a.bytes:(m.bytes||0);const pc=m.size?Math.round(Math.min(100,bytes/m.size*100)):0;
+  const bs=m.dl==='done'?'✓ Offline':a?'⬇ '+pc+'%':queue.includes(m.id)?'⏳ Queued':m.dl==='partial'?'⏸ Partial':'☁';
+  const img=(m.meta&&m.meta.eu)||pUrl(m);
+  return `<div class="erow" data-id="${esc(m.id)}"><div class="eth" style="background:${img?`#000 url('${img}') center/cover`:grad(m.show||m.title)}"></div><div class="etx"><b>${esc(epLabel(m)||dispT(m))}</b><span>${esc(m.name)}</span></div><div class="eb${m.dl==='done'?' on':''}">${bs}</div></div>`;
+}
 let gNames=[];
 function folderHTML(g,list){
   const open=(LS('ff_open')||{})[g];const off=list.filter(m=>m.dl==='done').length;
   const cov=list.find(m=>pUrl(m));
-  return `<section class="row fold"><h2 class="fh" data-act="togg" data-g="${esc(g)}"><span class="ch">${open?'▾':'▸'}</span>${cov?`<img class="fc" src="${pUrl(cov)}" alt="">`:''} ${esc(g)} <small>${list.length} · ${off} offline</small></h2>${open?`<div class="strip">${list.map(cardHTML).join('')}</div>`:''}</section>`;
+  return `<section class="row fold"><h2 class="fh" data-act="togg" data-g="${esc(g)}"><span class="ch">${open?'▾':'▸'}</span>${cov?`<img class="fc" src="${pUrl(cov)}" alt="">`:''} ${esc(g)} <small>${list.length} · ${off} offline</small></h2>${open?(list.length&&list.every(m=>m.season)?`<div class="eplist">${list.slice().sort((x,y)=>(x.season-y.season)||(x.episode-y.episode)||x.name.localeCompare(y.name,undefined,{numeric:true})).map(epRowHTML).join('')}</div>`:`<div class="strip">${list.map(cardHTML).join('')}</div>`):''}</section>`;
 }
 function cardHTML(m){
   const p=prog()[m.id];const pct=p&&p.d?Math.min(100,p.t/p.d*100):0;
   const isDone=m.dl==='done';
   const bd=isDone?'<div class="bd on">✓ Offline</div>':active[m.id]?`<div class="bd">⬇ ${Math.round(pct)}%</div>`:queue.includes(m.id)?'<div class="bd">⏳ Queued</div>':m.dl==='partial'?'<div class="bd">⏸ Partial</div>':'<div class="bd">☁</div>';
-  return `<button class="card${isDone?'':' cloud'}${pUrl(m)?' hasp':''}" data-id="${esc(m.id)}" style="background:${pUrl(m)?`#000 url('${pUrl(m)}') center/cover`:grad(m.title)}"><div class="ct">${esc(dispT(m))}</div>${m.season?`<div class="ce">S${m.season} · E${m.episode}</div>`:''}${m.year?`<div class="cy">${esc(m.year)}</div>`:''}${bd}${pct>1?`<div class="pb"><i style="width:${pct}%"></i></div>`:''}</button>`;
+  return `<button class="card${isDone?'':' cloud'}${pUrl(m)?' hasp':''}" data-id="${esc(m.id)}" style="background:${pUrl(m)?`#000 url('${pUrl(m)}') center/cover`:grad(m.title)}"><div class="ct">${esc(dispT(m))}</div>${m.season?`<div class="ce">${esc(epLabel(m))}</div>`:''}${m.year?`<div class="cy">${esc(m.year)}</div>`:''}${bd}${pct>1?`<div class="pb"><i style="width:${pct}%"></i></div>`:''}</button>`;
 }
 function rowHTML(title,list){return list.length?`<section class="row"><h2>${esc(title)}</h2><div class="strip">${list.map(cardHTML).join('')}</div></section>`:''}
 function featured(){
@@ -508,7 +561,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v12</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v13</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
@@ -526,7 +579,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v12 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v13 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -630,7 +683,7 @@ document.addEventListener('click',async e=>{
     else if(a==='reqAdd')reqAdd();
     else if(a==='togg'){const o=LS('ff_open')||{};const g=ac.dataset.g;if(o[g])delete o[g];else o[g]=1;LS('ff_open',o);render()}
     else if(a==='toggAll'){const o=LS('ff_open')||{};if(Object.keys(o).length)LS('ff_open',{});else{const n={};for(const g of gNames)n[g]=1;LS('ff_open',n)}render()}
-    else if(a==='rematch'){const m=items.find(x=>x.id===id);if(m){const q=prompt('Search for this title:',m.matchQ||dispT(m));if(q&&q.trim()){m.matchQ=q.trim();m.meta=null;m.posterBlob=null;m.backBlob=null;m.metaFail=false;await metaPut(m);toast('Searching…');let ok=false;try{ok=await fetchMeta(m)}catch(e){}if(!ok){m.metaFail=12;await metaPut(m);toast('No match found',3000)}render();paintSheet(true)}}}
+    else if(a==='rematch'){const m=items.find(x=>x.id===id);if(m){const q=prompt('Search for this title:',m.matchQ||dispT(m));if(q&&q.trim()){m.matchQ=q.trim();m.meta=null;m.posterBlob=null;m.backBlob=null;m.metaFail=false;await metaPut(m);toast('Searching…');let ok=false;try{ok=await fetchMeta(m)}catch(e){}if(!ok){m.metaFail=13;await metaPut(m);toast('No match found',3000)}render();paintSheet(true)}}}
     else if(a==='reqUp'){const l=reqs();const r=l.find(x=>x.id===id);if(r){r.voted=!r.voted;r.votes=Math.max(0,r.votes+(r.voted?1:-1));LS('ff_req',l);render()}}
     else if(a==='reqDone'){if(confirm('Remove this request? (mark it as uploaded)')){LS('ff_req',reqs().filter(x=>x.id!==id));render()}}
     else if(a==='fetchMeta'||a==='refetchMeta'){saveCfg();$('#ovSet').classList.remove('on');fetchAllMeta(a==='refetchMeta')}
@@ -650,7 +703,7 @@ document.addEventListener('click',async e=>{
     }
     return;
   }
-  const card=e.target.closest('[data-id]');if(card&&card.classList.contains('card')||card&&card.classList.contains('btn')){openDetail(card.dataset.id);return}
+  const card=e.target.closest('[data-id]');if(card&&card.classList.contains('card')||card&&card.classList.contains('btn')||card&&card.classList.contains('erow')){openDetail(card.dataset.id);return}
   if(e.target.id==='ovDetail')closeDetail();
   if(e.target.id==='ovSet'){saveCfg();$('#ovSet').classList.remove('on')}
 });

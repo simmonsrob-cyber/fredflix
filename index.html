@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v25</title>
+<title>Fredflix v26</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -131,7 +131,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v25</div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v26</div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -147,7 +147,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v25 ===================== */
+/* ===================== Fredflix v26 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -346,36 +346,28 @@ async function fetchAllMeta(force){
 const SMS_URL='https://script.google.com/macros/s/AKfycbyoo-qDxbmgdwJ_fCvEBprC4H6bNEQHxV3BdmnRZeWqBiyU8-jrDcMOVjnd376okwiJ/exec';
 const SMS_TO='9167498798@tmomail.net';
 const PRINT_URL='https://acars-pi2.tail5b21f4.ts.net';
-function fredTicket(r){
-  const W=42,ctr=s=>' '.repeat(Math.max(0,Math.floor((W-s.length)/2)))+s;
-  const stars=('* '.repeat(W/2)).trim();
+function fredLines(r){
+  const W=41,stars=('* '.repeat(21)).trim().slice(0,W);
   const wrap=(s,n)=>{const out=[];let l='';for(const w of s.split(/\s+/)){if(l&&(l+' '+w).length>n){out.push(l);l=w}else l=l?l+' '+w:w}if(l)out.push(l);return out};
   const d=new Date(r.ts||Date.now());
   const when=d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
-  const L=[stars,'',ctr('F R E D F L I X'),ctr('- - - - - - - - - - - -'),ctr('ADMIT ONE'),ctr('MOVIE / SHOW REQUEST'),'',stars,'','NOW REQUESTING:',''];
-  wrap(String(r.text).toUpperCase(),W-4).forEach(x=>L.push('   '+x));
-  L.push('','-'.repeat(W),'Requested: '+when,'Votes: '+(r.votes||1),'-'.repeat(W),'',ctr('GRAB THE POPCORN!'),'',stars);
-  return L.join('\n');
+  const L=[[stars,'small'],['','body'],['FREDFLIX','title'],['- - - - - - - - - - - -','small'],['ADMIT ONE  -  MOVIE REQUEST','small'],['','body'],[stars,'small'],['','body'],['NOW REQUESTING:','from'],['','body']];
+  wrap(String(r.text).toUpperCase().replace(/[^\x20-\x7E]/g,''),W-3).forEach(x=>L.push(['   '+x,'to']));
+  L.push(['','body'],['-'.repeat(W),'body'],['Requested: '+when,'body'],['Votes: '+(r.votes||1),'body'],['-'.repeat(W),'body'],['','body'],['GRAB THE POPCORN!','small'],['','body'],[stars,'small']);
+  return L;
 }
-function printAnim(txt){
-  const old=document.getElementById('pov');if(old)old.remove();
-  const d=document.createElement('div');d.id='pov';
-  d.innerHTML='<div class="pd"><div class="pb">FREDFLIX PRINTER</div><div class="po"><div class="pp"></div></div><div class="pn">🖨 Printed — tap to close</div></div>';
-  d.querySelector('.pp').textContent=txt;
-  let t1,t2;const close=()=>{clearTimeout(t1);clearTimeout(t2);d.remove()};
-  const retract=()=>{d.classList.add('rt');t2=setTimeout(close,950)};
-  d.addEventListener('click',()=>{if(d.classList.contains('rt'))return;clearTimeout(t1);retract()});
-  document.body.appendChild(d);
-  t1=setTimeout(retract,6000);
+function fredTicket(r){
+  const W=42,ctr=s=>' '.repeat(Math.max(0,Math.floor((W-s.length)/2)))+s;
+  return fredLines(r).map(([t,s])=>s==='title'?ctr(t.split('').join(' ')):s==='small'?ctr(t):t).join('\n');
 }
 async function reqPrint(id){
   const r=reqs().find(x=>x.id===id);if(!r)return;
   const pin='magnolia';
   toast('Printing…');
   try{
-    const res=await fetch(PRINT_URL+'/api/print',{method:'POST',headers:{'Content-Type':'application/json','X-Pin':pin,'X-Client':'fredflix'},body:JSON.stringify({to:'Cale',from:'Fredflix',msg:fredTicket(r),theme:'plain'})});
+    const res=await fetch(PRINT_URL+'/api/print',{method:'POST',headers:{'Content-Type':'application/json','X-Pin':pin,'X-Client':'fredflix'},body:JSON.stringify({to:'Cale',from:'Fredflix',msg:fredTicket(r),theme:'plain',lines:fredLines(r)})});
     if(res.status===401){toast('Printer rejected the PIN',5000);return}
-    if(!res.ok)throw new Error(res.status);
+    if(!res.ok){let m='';try{m=(await res.json()).error}catch(e){}toast('Printer said: '+(m||res.status),7000);return}
     toast('Sent to the printer 🖨',3000);printAnim(fredTicket(r));
   }catch(e){toast("Can't reach the printer — is the Pi on, and is Fredflix in ALLOW_ORIGIN?",6000)}
 }
@@ -686,7 +678,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v25</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v26</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
@@ -704,7 +696,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v25 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v26 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});

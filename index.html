@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v18</title>
+<title>Fredflix v19</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -91,6 +91,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 .edl{flex:0 0 auto;background:#e50914;color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;cursor:pointer}.dlc{position:absolute;right:8px;bottom:40px;z-index:3;background:#e50914;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;cursor:pointer}.card{position:relative}
 .fh{flex-wrap:wrap}.fh .fbar.q{padding:0;gap:6px;margin:0}.fh .dls{padding:5px 9px;font-size:12px}
 .pb{position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffffff26;overflow:hidden;z-index:2}.pb i{display:block;height:100%;background:#e50914;transition:width .3s linear}.pb.d i{background:#1e8e3e}.erow{position:relative;padding-bottom:12px}
+.erow .edl{display:flex;flex:0 0 auto;width:34px;height:34px;border-radius:50%;background:#e50914;color:#fff;align-items:center;justify-content:center;font-size:16px;font-weight:700;overflow:visible;white-space:normal}
 .fold{margin-top:6px}.fh{cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 4%;margin:0!important;background:#1a1a1a;font-size:17px}
 .fh .ch{color:#e50914;width:16px}.fh .fc{width:34px;height:50px;object-fit:cover;border-radius:3px}.fh small{color:#888;font-weight:400;font-size:12px;margin-left:auto}.fold .strip{padding-top:10px}
 #rq{margin:12px 4% 6px;padding:12px;border-radius:8px;background:#1a1a1a}
@@ -114,7 +115,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v18</div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v19</div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -130,7 +131,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v18 ===================== */
+/* ===================== Fredflix v19 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -479,7 +480,7 @@ function epRowHTML(m){
   const a=active[m.id];const bytes=a?a.bytes:(m.bytes||0);const pc=m.size?Math.round(Math.min(100,bytes/m.size*100)):0;
   const bs=m.dl==='done'?'✓ Offline':a?'⬇ '+pc+'%':queue.includes(m.id)?'⏳ Queued':m.dl==='partial'?'⏸ Partial':'☁';
   const img=(m.meta&&m.meta.eu)||pUrl(m);
-  return `<div class="erow" data-id="${esc(m.id)}"><div class="eth" style="background:${img?`#000 url('${img}') center/cover`:grad(m.show||m.title)}"></div><div class="etx"><b>${esc(epLabel(m)||dispT(m))}</b><span>${esc(m.name)}</span>${(m.dl!=='done'&&!a&&!queue.includes(m.id))?`<span class="edl" data-act="dl" data-id="${esc(m.id)}">⬇</span>`:''}</div><div class="pb${m.dl==='done'?' d':''}" data-pb="${esc(m.id)}"><i style="width:${m.dl==='done'?100:pc}%"></i></div><div data-pbt="${esc(m.id)}" class="eb${m.dl==='done'?' on':''}">${bs}</div></div>`;
+  return `<div class="erow" data-id="${esc(m.id)}"><div class="eth" style="background:${img?`#000 url('${img}') center/cover`:grad(m.show||m.title)}"></div><div class="etx"><b>${esc(epLabel(m)||dispT(m))}</b><span>${esc(m.name)}</span></div>${(m.dl!=='done'&&!a&&!queue.includes(m.id))?`<span class="edl" data-act="dl" data-id="${esc(m.id)}">⬇</span>`:''}<div class="pb${m.dl==='done'?' d':''}" data-pb="${esc(m.id)}"><i style="width:${m.dl==='done'?100:pc}%"></i></div><div data-pbt="${esc(m.id)}" class="eb${m.dl==='done'?' on':''}">${bs}</div></div>`;
 }
 let gNames=[];
 function dlBtn(list,label,cls){
@@ -618,7 +619,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v18</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v19</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
@@ -636,7 +637,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v18 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v19 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});

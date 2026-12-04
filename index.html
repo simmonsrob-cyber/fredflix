@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v14</title>
+<title>Fredflix v15</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -87,6 +87,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 #stat .sb{flex:1 0 100%;height:5px;background:#333;border-radius:3px;overflow:hidden}#stat .sb i{display:block;height:100%;background:#1e8e3e}
 #c5b{padding-top:64px;text-align:center;background:#000}
 .sh{display:flex;align-items:center;gap:10px;padding:12px 0 6px;font-weight:700;font-size:15px;border-bottom:1px solid #333}.sh small{color:#888;font-weight:400;font-size:12px}.sh .dls{margin-left:auto;background:#e50914;color:#fff;border:0;border-radius:4px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}.sh .dls.ok{background:#1e8e3e}.fbar{padding:10px 4% 0;display:flex}.fbar .dls{margin-left:auto;background:#e50914;color:#fff;border:0;border-radius:4px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}.fbar .dls.ok{background:#1e8e3e}
+.fbar.q{flex-wrap:wrap;gap:8px;padding:8px 4% 4px;justify-content:flex-start}.fbar.q .dls{margin-left:0}
 .fold{margin-top:6px}.fh{cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 4%;margin:0!important;background:#1a1a1a;font-size:17px}
 .fh .ch{color:#e50914;width:16px}.fh .fc{width:34px;height:50px;object-fit:cover;border-radius:3px}.fh small{color:#888;font-weight:400;font-size:12px;margin-left:auto}.fold .strip{padding-top:10px}
 #rq{margin:12px 4% 6px;padding:12px;border-radius:8px;background:#1a1a1a}
@@ -110,7 +111,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v14</div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v15</div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -126,7 +127,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v14 ===================== */
+/* ===================== Fredflix v15 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -475,13 +476,15 @@ function epRowHTML(m){
 let gNames=[];
 function dlBtn(list,label,cls){
   const left=list.filter(m=>m.dl!=='done'&&!m.missing);
-  if(!left.length)return `<button class="${cls} ok" disabled>✓ Offline</button>`;
+  if(!left.length)return `<button class="${cls} ok" disabled>${label==='Download season'?'✓ Offline':label.indexOf('Download all')===0?'✓ All offline':'✓ '+label+' offline'}</button>`;
   const sz=left.reduce((a,m)=>a+(m.size||0),0);
   return `<button class="${cls}" data-act="dlset" data-ids="${esc(left.map(m=>m.id).join('|'))}">⬇ ${label}${sz?' ('+fmtSize(sz)+')':''}</button>`;
 }
 function folderHTML(g,list){
   const open=(LS('ff_open')||{})[g];const off=list.filter(m=>m.dl==='done').length;
   const cov=list.find(m=>pUrl(m));
+  let quick='';
+  {const ss={};if(list.length&&list.every(m=>m.season)){for(const m of list)(ss[m.season]=ss[m.season]||[]).push(m);quick='<div class="fbar q">'+Object.keys(ss).map(Number).sort((a,b)=>a-b).map(n=>dlBtn(ss[n],'S'+n,'dls')).join('')+'</div>'}else quick=`<div class="fbar q">${dlBtn(list,'Download all '+list.length,'dls')}</div>`}
   let body='';
   if(open){
     if(list.length&&list.every(m=>m.season)){
@@ -491,10 +494,10 @@ function folderHTML(g,list){
         const L=ss[n];const o=L.filter(m=>m.dl==='done').length;
         return `<div class="sh"><span>Season ${n}</span><small>${L.length} ep · ${o} offline</small>${dlBtn(L,'Download season','dls')}</div>`+srt(L).map(epRowHTML).join('')}).join('')+'</div>';
     }else{
-      body=`<div class="fbar">${dlBtn(list,'Download all '+list.length,'dls')}</div><div class="strip">${list.map(cardHTML).join('')}</div>`;
+      body=`<div class="strip">${list.map(cardHTML).join('')}</div>`;
     }
   }
-  return `<section class="row fold"><h2 class="fh" data-act="togg" data-g="${esc(g)}"><span class="ch">${open?'▾':'▸'}</span>${cov?`<img class="fc" src="${pUrl(cov)}" alt="">`:''} ${esc(g)} <small>${list.length} · ${off} offline</small></h2>${body}</section>`;
+  return `<section class="row fold"><h2 class="fh" data-act="togg" data-g="${esc(g)}"><span class="ch">${open?'▾':'▸'}</span>${cov?`<img class="fc" src="${pUrl(cov)}" alt="">`:''} ${esc(g)} <small>${list.length} · ${off} offline</small></h2>${quick}${body}</section>`;
 }
 /* folder-level fallback art */
 const fartTried={};
@@ -606,7 +609,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v14</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v15</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
@@ -624,7 +627,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v14 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v15 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});

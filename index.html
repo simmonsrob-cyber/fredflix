@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v21</title>
+<title>Fredflix v22</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -117,7 +117,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v21</div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v22</div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -133,7 +133,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v21 ===================== */
+/* ===================== Fredflix v22 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -541,6 +541,18 @@ function cardHTML(m){
   const bd=isDone?'<div class="bd on">✓ Offline</div>':active[m.id]?`<div class="bd" data-pbt="${esc(m.id)}">⬇ ${Math.round(dpct(m))}%</div>`:queue.includes(m.id)?'<div class="bd">⏳ Queued</div>':m.dl==='partial'?'<div class="bd">⏸ Partial</div>':'<div class="bd">☁</div>';
   return `<button class="card${isDone?'':' cloud'}${pUrl(m)?' hasp':''}" data-id="${esc(m.id)}" style="background:${pUrl(m)?`#000 url('${pUrl(m)}') center/cover`:grad(m.title)}"><div class="pb${isDone?' d':''}" data-pb="${esc(m.id)}"><i style="width:${isDone?100:dpct(m)}%"></i></div><div class="ct">${esc(dispT(m))}</div>${(!isDone&&!active[m.id]&&!queue.includes(m.id))?`<span class="dlc" data-act="dl" data-id="${esc(m.id)}">⬇ Download</span>`:''}${m.season?`<div class="ce">${esc(epLabel(m))}</div>`:''}${m.year?`<div class="cy">${esc(m.year)}</div>`:''}${bd}${pct>1?`<div class="pb"><i style="width:${pct}%"></i></div>`:''}</button>`;
 }
+function downRowHTML(title,down,groups){
+  const gn=Object.keys(groups).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));let out='';
+  for(const g of gn){
+    const L=groups[g];const o=L.filter(m=>m.dl==='done');if(!o.length)continue;
+    if(o.length>1||o.some(m=>m.season)){
+      const cv=L.find(m=>pUrl(m));const u=cv?pUrl(cv):'';const nm=g.split(' / ').pop();
+      const tv=o.some(m=>m.season);const n=o.length;
+      out+=`<button class="card${u?' hasp':''}" data-act="ftile" data-g="${esc(g)}" style="background:${u?`#000 url('${u}') center/cover`:grad(nm)}"><div class="bd on">✓ ${n} offline</div>${u?'':`<div class="ct">${esc(nm)}</div>`}<div class="ce" style="font-size:13px;padding:6px 8px">${u?`<b>${esc(nm)}</b><br>`:''}${n} ${tv?'episode':'video'}${n===1?'':'s'} downloaded</div></button>`;
+    }else out+=cardHTML(o[0]);
+  }
+  return out?`<section class="row"><h2>${esc(title)}</h2><div class="strip">${out}</div></section>`:'';
+}
 function rowHTML(title,list){return list.length?`<section class="row"><h2>${esc(title)}</h2><div class="strip">${list.map(cardHTML).join('')}</div></section>`:''}
 const SEEN_PREV=(()=>{const d=Date.now()-3*864e5;try{const v=JSON.parse(localStorage.getItem('ff_seen'));localStorage.setItem('ff_seen',JSON.stringify(Date.now()));return v||d}catch(e){return d}})();
 function featured(){
@@ -579,8 +591,8 @@ function render(){
    if(nu.length)h+=`<section class="row hot"><h2>🔥 NEW ITEMS 🔥 <span class="hotb">HOT</span></h2><div class="strip">${nu.map(cardHTML).join('')}</div></section>`}
   const off=!!LS('ff_off');const todo=items.filter(m=>m.dl!=='done'&&!m.missing);const pctAll=items.length?Math.round(down.length/items.length*100):0;
   h+=`<div id="stat"><div class="t"><b>${down.length} of ${items.length}</b> available offline${todo.length?' • '+fmtSize(todo.reduce((a,m)=>a+(m.size||0),0))+' to download':''}</div>${todo.length?'<button class="btn r" data-act="syncAll">⬇ Sync all</button>':'<span style="color:#4caf50;font-weight:700">✓ All synced</span>'}<button class="btn g" data-act="toggAll">${Object.keys(LS('ff_open')||{}).length?'Collapse all':'Expand all'}</button><button class="btn g" data-act="toggleOff">${off?'Show everything':'Offline only'}</button><div class="sb"><i style="width:${pctAll}%"></i></div></div>`;
-  if(off){h+=rowHTML('On this device',down)}else{
-  h+=rowHTML('Continue Watching',cont)+rowHTML('Downloaded to this device',down);
+  if(off){h+=downRowHTML('On this device',down,groups);{const gn=Object.keys(groups).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));for(const g of gn){const L=nsort(groups[g]).filter(m=>m.dl==='done');if(L.length)h+=folderHTML(g,L)}}}else{
+  h+=rowHTML('Continue Watching',cont)+downRowHTML('Downloaded to this device',down,groups);
   gNames=Object.keys(groups).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));for(const g of gNames)h+=folderHTML(g,nsort(groups[g]));}
   const last=LS('ff_last');
   h+=`<p style="text-align:center;color:#666;font-size:12px;margin-top:26px">${items.length} movies • ${down.length} on this device${last?' • synced '+new Date(last).toLocaleString():''}</p>`;
@@ -624,7 +636,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v21</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v22</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
@@ -642,7 +654,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v21 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v22 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -731,6 +743,7 @@ document.addEventListener('click',async e=>{
   if(ac){
     const a=ac.dataset.act,id=ac.dataset.id;
     if(a==='close')closeDetail();
+    else if(a==='ftile'){const o=LS('ff_open')||{};o[ac.dataset.g]=1;LS('ff_open',o);render();const el=[...document.querySelectorAll('.fh')].find(x=>x.dataset.g===ac.dataset.g);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
     else if(a==='dlset'){const ids=(ac.dataset.ids||'').split('|').filter(Boolean);ids.forEach(enqueue);render();toast('Downloading '+ids.length+' video'+(ids.length===1?'':'s')+' — keep the screen on',4000)}
     else if(a==='dl')enqueue(id);
     else if(a==='pause')pauseDl(id);

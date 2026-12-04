@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v8</title>
+<title>Fredflix v10</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -86,13 +86,25 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 #stat .btn{font-size:14px;padding:9px 14px}
 #stat .sb{flex:1 0 100%;height:5px;background:#333;border-radius:3px;overflow:hidden}#stat .sb i{display:block;height:100%;background:#1e8e3e}
 #c5b{padding-top:64px;text-align:center;background:#000}
+.fold{margin-top:6px}.fh{cursor:pointer;display:flex;align-items:center;gap:8px;padding:12px 4%;margin:0!important;background:#1a1a1a;font-size:17px}
+.fh .ch{color:#e50914;width:16px}.fh small{color:#888;font-weight:400;font-size:12px;margin-left:auto}.fold .strip{padding-top:10px}
+#rq{margin:12px 4% 6px;padding:12px;border-radius:8px;background:#1a1a1a}
+#rq h3{margin:0 0 8px;font-size:15px}
+#rq .f{display:flex;gap:8px}
+#rq input{flex:1;min-width:0;padding:11px;border-radius:6px;border:1px solid #444;background:#222;color:#fff;font-size:15px}
+#rq .li{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #2c2c2c}
+#rq .tx{flex:1;min-width:0}#rq .tx b{display:block;font-size:15px;word-break:break-word}#rq .tx span{font-size:11px;color:#888}
+#rq .up{min-width:52px;padding:7px 8px;border-radius:6px;border:1px solid #444;background:#222;color:#ddd;font-size:14px;font-weight:700}
+#rq .up.on{background:#e50914;border-color:#e50914;color:#fff}
+#rq .ck{width:38px;height:38px;border-radius:50%;border:2px solid #46d369;background:none;color:#46d369;font-size:18px;font-weight:900}
+#rq .none{font-size:13px;color:#888;margin:6px 0 0}
 .card .ce{display:none}.card.hasp .ce{display:block;position:absolute;left:0;right:0;bottom:0;background:#000b;font-size:11px;padding:3px 6px;font-weight:700}
 .card.hasp .ct,.card.hasp .cy,.card.hasp::before{display:none}
 </style>
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v8</div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v10</div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -108,7 +120,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v8 ===================== */
+/* ===================== Fredflix v10 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -173,7 +185,7 @@ const tmdbKey=()=>TMDB_KEY||LS('ff_tmdb')||'';
 const TI='https://image.tmdb.org/t/p/';
 const urlc=new WeakMap();
 function blobURL(b){let u=urlc.get(b);if(!u){u=URL.createObjectURL(b);urlc.set(b,u)}return u}
-const pUrl=m=>m.posterBlob?blobURL(m.posterBlob):(m.meta&&m.meta.pp?TI+'w342'+m.meta.pp:'');
+const pUrl=m=>m.posterBlob?blobURL(m.posterBlob):(m.meta&&m.meta.pu?m.meta.pu:(m.meta&&m.meta.pp?TI+'w342'+m.meta.pp:''));
 const bUrl=m=>m.backBlob?blobURL(m.backBlob):(m.meta&&m.meta.bp?TI+'w780'+m.meta.bp:'');
 const dispT=m=>(m.meta&&m.meta.title)||m.title;
 async function tm(path,params){
@@ -188,7 +200,28 @@ async function imgBlob(size,p){
   try{const r=await fetch(TI+size+p);if(!r.ok)return null;return imgCache[key]=await r.blob()}catch(e){return null}
 }
 const showCache={};
+const wnorm=x=>x.toLowerCase().replace(/\(.*?\)/g,' ').replace(/[^a-z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+async function wikiMeta(m){
+  const isTV=!!(m.season&&m.show);const q0=isTV?m.show:(m.matchQ||m.title);const nq=wnorm(q0);
+  const tries=isTV?[q0+' TV series',q0+' television series']:[q0+(m.year?' '+m.year:'')+' film',q0+' film'];
+  let hit=null;
+  for(const q of tries){
+    const u='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(q)+'&gsrlimit=6&prop=pageimages|extracts&piprop=thumbnail&pithumbsize=342&exintro=1&explaintext=1&exchars=520&format=json&formatversion=2&origin=*';
+    const j=await fetch(u).then(r=>r.json());
+    const pages=((j.query&&j.query.pages)||[]).sort((a,b)=>a.index-b.index);
+    let ex=pages.filter(p=>wnorm(p.title)===nq);
+    if(m.year&&ex.length>1){const y=ex.filter(p=>p.title.includes(m.year)||(p.extract||'').includes(m.year));if(y.length)ex=y}
+    if(ex.length){hit=ex[0];break}
+  }
+  if(!hit)return false;
+  const pu=hit.thumbnail?hit.thumbnail.source:'';
+  const meta={type:isTV?'tv':'movie',title:hit.title.replace(/\s*\(.*?\)\s*$/,''),year:m.year,overview:hit.extract||'',rating:0,runtime:0,genres:[],pu,src:'wiki'};
+  let pb=null;if(pu){try{const r=await fetch(pu);if(r.ok)pb=await r.blob()}catch(e){}}
+  const cur=items.find(x=>x.id===m.id);if(!cur)return false;
+  cur.meta=meta;cur.posterBlob=pb;cur.backBlob=null;cur.metaFail=false;await metaPut(cur);return true;
+}
 async function fetchMeta(m){
+  if(!tmdbKey())return wikiMeta(m);
   let meta,pp=null,bp=null;
   if(m.season&&m.show){
     let sh=showCache[m.show];
@@ -198,8 +231,8 @@ async function fetchMeta(m){
     let ep={};try{ep=await tm('tv/'+sh.id+'/season/'+m.season+'/episode/'+m.episode)}catch(e){if(/401|403/.test(e.message))throw e}
     meta={type:'tv',title:sh.name,year:ep.air_date?ep.air_date.slice(0,4):sh.year,epName:ep.name||'',overview:ep.overview||sh.overview||'',rating:ep.vote_average||sh.rating||0,runtime:ep.runtime||0,genres:[]};pp=sh.poster;bp=sh.backdrop;
   }else{
-    const r=await tm('search/movie',{query:m.title,year:m.year,include_adult:'false'});let t=r.results&&r.results[0];
-    if(!t&&m.year){const r2=await tm('search/movie',{query:m.title,include_adult:'false'});t=r2.results&&r2.results[0]}
+    const r=await tm('search/movie',{query:m.matchQ||m.title,year:m.year,include_adult:'false'});let t=r.results&&r.results[0];
+    if(!t&&m.year){const r2=await tm('search/movie',{query:m.matchQ||m.title,include_adult:'false'});t=r2.results&&r2.results[0]}
     if(!t)return false;
     let d={};try{d=await tm('movie/'+t.id)}catch(e){}
     meta={type:'movie',title:t.title,year:(t.release_date||'').slice(0,4),overview:t.overview||'',rating:t.vote_average||0,runtime:d.runtime||0,genres:(d.genres||[]).map(g=>g.name),tagline:d.tagline||''};pp=t.poster_path;bp=t.backdrop_path;
@@ -211,7 +244,7 @@ async function fetchMeta(m){
 }
 let metaBusy=false;
 async function fetchAllMeta(force){
-  if(metaBusy||!tmdbKey()||!navigator.onLine)return;metaBusy=true;
+  if(metaBusy||!navigator.onLine)return;metaBusy=true;
   try{
     const todo=items.filter(m=>!m.missing&&(force||(!m.meta&&!m.metaFail)));
     let n=0,bad=0;
@@ -224,6 +257,15 @@ async function fetchAllMeta(force){
     render();
     if(todo.length)toast('Info added for '+(todo.length-bad)+' of '+todo.length,4000);
   }finally{metaBusy=false}
+}
+
+/* ---------- requests ---------- */
+const reqs=()=>LS('ff_req')||[];
+let rqDraft='';
+function fmtTS(t){const d=new Date(t);return d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+function reqHTML(){
+  const list=reqs().slice().sort((a,b)=>(b.votes-a.votes)||(b.ts-a.ts));
+  return `<div id="rq"><h3>🎟 Request a movie or show</h3><div class="f"><input id="rqIn" type="text" maxlength="120" placeholder="Title (year)…" value="${esc(rqDraft)}" autocomplete="off"><button class="btn r" data-act="reqAdd" style="padding:9px 14px;font-size:14px">Request</button></div>${list.length?list.map(r=>`<div class="li"><button class="up${r.voted?' on':''}" data-act="reqUp" data-id="${esc(r.id)}">▲ ${r.votes}</button><div class="tx"><b>${esc(r.text)}</b><span>${esc(fmtTS(r.ts))}</span></div><button class="ck" data-act="reqDone" data-id="${esc(r.id)}" title="Uploaded — remove request">✓</button></div>`).join(''):'<p class="none">No requests yet.</p>'}</div>`;
 }
 
 /* ---------- Dropbox auth (PKCE) ---------- */
@@ -361,6 +403,11 @@ document.addEventListener('visibilitychange',()=>{
 function status(m){
   if(active[m.id])return 'downloading';if(queue.includes(m.id))return 'queued';return m.dl;
 }
+let gNames=[];
+function folderHTML(g,list){
+  const open=(LS('ff_open')||{})[g];const off=list.filter(m=>m.dl==='done').length;
+  return `<section class="row fold"><h2 class="fh" data-act="togg" data-g="${esc(g)}"><span class="ch">${open?'▾':'▸'}</span> ${esc(g)} <small>${list.length} · ${off} offline</small></h2>${open?`<div class="strip">${list.map(cardHTML).join('')}</div>`:''}</section>`;
+}
 function cardHTML(m){
   const p=prog()[m.id];const pct=p&&p.d?Math.min(100,p.t/p.d*100):0;
   const isDone=m.dl==='done';
@@ -383,7 +430,7 @@ function render(){
     const msg=!au?'Sign in to Dropbox to bring your videos to this device.':!fo?'Pick the Dropbox folder that holds your videos.':'No videos found in “'+esc(fo)+'”. Tap ⟳ to sync.';
     const act=!au?'connect':!fo?'pickFolder':'sync';
     const lbl=!au?'Sign in with Dropbox':!fo?'Choose folder':'⟳ Sync now';
-    main.innerHTML=`<div id="empty">${C5TV}<div class="logo">Fredflix</div><p>${msg}</p><button class="btn r" data-act="${act}">${lbl}</button><p style="margin-top:18px"><button class="btn g" data-act="openSet" style="font-size:14px;padding:8px 14px">⚙ Settings</button></p></div>`;
+    main.innerHTML=reqHTML()+`<div id="empty">${C5TV}<div class="logo">Fredflix</div><p>${msg}</p><button class="btn r" data-act="${act}">${lbl}</button><p style="margin-top:18px"><button class="btn g" data-act="openSet" style="font-size:14px;padding:8px 14px">⚙ Settings</button></p></div>`;
     return;
   }
   const P=prog();const f=featured();
@@ -393,16 +440,16 @@ function render(){
   const root='/'+cfg().folder.replace(/^\/+|\/+$/g,'');
   const groups={};for(const m of items){const rel=m.path.toLowerCase().startsWith(root.toLowerCase()+'/')?m.path.slice(root.length+1):m.path.replace(/^\//,'');const parts=rel.split('/');parts.pop();const g=parts.join(' / ')||(root.split('/').pop()||'Videos');(groups[g]=groups[g]||[]).push(m)}
   const nsort=a=>a.slice().sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true,sensitivity:'base'}));
-  let h=`<div id="c5b">${C5TV}</div>`;
+  let h=`<div id="c5b">${C5TV}</div>`+reqHTML();
   if(f){
     const fp=P[f.id];const resume=fp&&fp.t>5&&fp.t<fp.d*.95;
     h+=`<section id="hero" style="background:${bUrl(f)?`#000 url('${bUrl(f)}') center/cover`:grad(f.title)}"><div class="in"><h1>${esc(dispT(f))}</h1><div class="sub">${esc([f.year,f.ext.toUpperCase(),fmtSize(f.size),f.dl==='done'?'Downloaded':'In Dropbox'].filter(Boolean).join('  •  '))}</div>${f.meta&&f.meta.overview?`<div class="sub" style="max-width:520px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(f.meta.overview)}</div>`:''}<button class="btn w" data-play="${esc(f.id)}">▶ ${resume?'Resume':'Play'}</button> <button class="btn g" data-id="${esc(f.id)}">ⓘ Info</button></div></section>`;
   }
   const off=!!LS('ff_off');const todo=items.filter(m=>m.dl!=='done'&&!m.missing);const pctAll=items.length?Math.round(down.length/items.length*100):0;
-  h+=`<div id="stat"><div class="t"><b>${down.length} of ${items.length}</b> available offline${todo.length?' • '+fmtSize(todo.reduce((a,m)=>a+(m.size||0),0))+' to download':''}</div>${todo.length?'<button class="btn r" data-act="syncAll">⬇ Sync all</button>':'<span style="color:#4caf50;font-weight:700">✓ All synced</span>'}${tmdbKey()?'':'<button class="btn g" data-act="openSet">🎬 Add posters</button>'}<button class="btn g" data-act="toggleOff">${off?'Show everything':'Offline only'}</button><div class="sb"><i style="width:${pctAll}%"></i></div></div>`;
+  h+=`<div id="stat"><div class="t"><b>${down.length} of ${items.length}</b> available offline${todo.length?' • '+fmtSize(todo.reduce((a,m)=>a+(m.size||0),0))+' to download':''}</div>${todo.length?'<button class="btn r" data-act="syncAll">⬇ Sync all</button>':'<span style="color:#4caf50;font-weight:700">✓ All synced</span>'}<button class="btn g" data-act="toggAll">${Object.keys(LS('ff_open')||{}).length?'Collapse all':'Expand all'}</button><button class="btn g" data-act="toggleOff">${off?'Show everything':'Offline only'}</button><div class="sb"><i style="width:${pctAll}%"></i></div></div>`;
   if(off){h+=rowHTML('On this device',down)}else{
   h+=rowHTML('Continue Watching',cont)+rowHTML('Downloaded to this device',down);
-  for(const g of Object.keys(groups).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})))h+=rowHTML(g,nsort(groups[g]));}
+  gNames=Object.keys(groups).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));for(const g of gNames)h+=folderHTML(g,nsort(groups[g]));}
   const last=LS('ff_last');
   h+=`<p style="text-align:center;color:#666;font-size:12px;margin-top:26px">${items.length} movies • ${down.length} on this device${last?' • synced '+new Date(last).toLocaleString():''}</p>`;
   main.innerHTML=h;
@@ -438,18 +485,18 @@ function paintSheet(full){
   ${m.meta?`${m.meta.epName?`<div style="font-weight:700;margin:6px 0">${esc(m.meta.epName)}</div>`:''}${m.meta.genres&&m.meta.genres.length?`<div class="meta">${esc(m.meta.genres.join(' • '))}</div>`:''}${m.meta.overview?`<p style="font-size:14px;line-height:1.4;color:#ccc">${esc(m.meta.overview)}</p>`:''}`:''}
   <div class="lbl" style="font-size:14px">${label}</div>
   ${showBar?`<div class="bar"><i style="width:${pct}%"></i></div>`:'<div class="bar" style="visibility:hidden"><i></i></div>'}
-  <div class="btns">${btns}</div>${warn}
+  <div class="btns">${btns}<button class="btn g" data-act="rematch" data-id="${esc(m.id)}">🔎 Fix title match</button></div>${warn}
   <p class="note">${esc(m.path)}${m.missing?'<br>⚠ No longer in Dropbox':''}</p></div>`;
 }
 
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v8</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v10</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
-  <h3 style="margin-top:22px">Posters &amp; movie info</h3>${TMDB_KEY?'':`<label>TMDB API key (free, from themoviedb.org)</label><input type="text" id="sTmdb" value="${esc(LS('ff_tmdb')||'')}" autocapitalize="off" autocorrect="off" placeholder="paste your TMDB key">`}<div class="btns" style="margin:6px 0"><button class="btn g" data-act="fetchMeta">Get info now</button><button class="btn g" data-act="refetchMeta">Re-fetch all</button></div>
+  <h3 style="margin-top:22px">Posters &amp; movie info</h3>${TMDB_KEY?'':`<p class="note" style="margin:4px 0 8px">Posters and descriptions are matched automatically from Wikipedia. For better posters, ratings and runtimes, add a free TMDB key.</p><label>TMDB API key (optional)</label><input type="text" id="sTmdb" value="${esc(LS('ff_tmdb')||'')}" autocapitalize="off" autocorrect="off" placeholder="paste your TMDB key">`}<div class="btns" style="margin:6px 0"><button class="btn g" data-act="fetchMeta">Get info now</button><button class="btn g" data-act="refetchMeta">Re-fetch all</button></div>
   <label>Synced folder</label><div class="meta" style="margin:0 0 6px;color:#fff">${c.folder?(c.folder==='/'?'/ (all of Dropbox)':'/'+esc(c.folder)):'None chosen'}</div><div class="btns" style="margin:0 0 4px"><button class="btn g" data-act="pickFolder">${c.folder?'Change folder':'Choose folder'}</button>${items.some(m=>m.dl!=='done'&&!m.missing)?'<button class="btn g" data-act="dlAll">Download everything</button>':''}</div>
   <label class="tg"><input type="checkbox" id="sAuto" ${LS('ff_auto')?'checked':''}> Download new videos automatically when syncing</label>
   <label class="tg"><input type="checkbox" id="sDel" ${LS('ff_del')?'checked':''}> Delete my copy when a video is removed from Dropbox</label>
@@ -463,7 +510,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v8 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v10 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -534,6 +581,13 @@ async function loadPick(){
 }
 
 /* ---------- events ---------- */
+function reqAdd(){
+  const el=$('#rqIn');const t=(el?el.value:rqDraft).trim();if(!t){toast('Type a title first');return}
+  const l=reqs();l.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),text:t,ts:Date.now(),votes:1,voted:true});
+  LS('ff_req',l);rqDraft='';render();toast('Request added');
+}
+document.addEventListener('input',e=>{if(e.target.id==='rqIn')rqDraft=e.target.value});
+document.addEventListener('keydown',e=>{if(e.target.id==='rqIn'&&e.key==='Enter'){e.preventDefault();reqAdd()}});
 async function syncAll(){
   toast('Syncing…');await sync(true);let n=0;
   for(const m of items)if(m.dl!=='done'&&!m.missing){enqueue(m.id);n++}
@@ -557,7 +611,13 @@ document.addEventListener('click',async e=>{
     else if(a==='pickOpen'){pickStack.push({path:ac.dataset.p,display:ac.dataset.d});loadPick()}
     else if(a==='pickUse'){const cur=pickStack[pickStack.length-1];LS('ff_folder',cur.display.replace(/^\/+|\/+$/g,'')||'/');$('#ovPick').classList.remove('on');items=[];for(const m of await metaAll()){if(m.dl==='none')await metaDel(m.id)}items=await metaAll();render();sync()}
     else if(a==='syncAll'){await syncAll()}
-    else if(a==='fetchMeta'||a==='refetchMeta'){saveCfg();$('#ovSet').classList.remove('on');if(!tmdbKey())toast('Add your TMDB key first',4000);else fetchAllMeta(a==='refetchMeta')}
+    else if(a==='reqAdd')reqAdd();
+    else if(a==='togg'){const o=LS('ff_open')||{};const g=ac.dataset.g;if(o[g])delete o[g];else o[g]=1;LS('ff_open',o);render()}
+    else if(a==='toggAll'){const o=LS('ff_open')||{};if(Object.keys(o).length)LS('ff_open',{});else{const n={};for(const g of gNames)n[g]=1;LS('ff_open',n)}render()}
+    else if(a==='rematch'){const m=items.find(x=>x.id===id);if(m){const q=prompt('Search for this title:',m.matchQ||dispT(m));if(q&&q.trim()){m.matchQ=q.trim();m.meta=null;m.posterBlob=null;m.backBlob=null;m.metaFail=false;await metaPut(m);toast('Searching…');let ok=false;try{ok=await fetchMeta(m)}catch(e){}if(!ok){m.metaFail=true;await metaPut(m);toast('No match found',3000)}render();paintSheet(true)}}}
+    else if(a==='reqUp'){const l=reqs();const r=l.find(x=>x.id===id);if(r){r.voted=!r.voted;r.votes=Math.max(0,r.votes+(r.voted?1:-1));LS('ff_req',l);render()}}
+    else if(a==='reqDone'){if(confirm('Remove this request? (mark it as uploaded)')){LS('ff_req',reqs().filter(x=>x.id!==id));render()}}
+    else if(a==='fetchMeta'||a==='refetchMeta'){saveCfg();$('#ovSet').classList.remove('on');fetchAllMeta(a==='refetchMeta')}
     else if(a==='toggleOff'){LS('ff_off',!LS('ff_off'));render()}
     else if(a==='dlAll'){for(const m of items)if(m.dl!=='done'&&!m.missing)enqueue(m.id);toast('Queued all downloads');$('#ovSet').classList.remove('on')}
     else if(a==='connect'){saveCfg();startAuth(false)}

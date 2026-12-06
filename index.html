@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v26</title>
+<title>Fredflix v27</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -131,7 +131,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v26</div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v27</div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -147,7 +147,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v26 ===================== */
+/* ===================== Fredflix v27 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -256,7 +256,7 @@ async function wikiMeta(m){
     if(ex.length){hit=ex[0];break}
   }
   if(!hit)return false;
-  const pu=hit.thumbnail?hit.thumbnail.source:'';
+  let pu=hit.thumbnail?hit.thumbnail.source:'';if(!pu){try{const sj=await fetch('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(hit.title.replace(/ /g,'_'))).then(r=>r.json());if(sj.thumbnail)pu=sj.thumbnail.source}catch(e){}}
   const meta={type:isTV?'tv':'movie',title:hit.title.replace(/\s*\(.*?\)\s*$/,''),year:m.year,overview:hit.extract||'',rating:0,runtime:0,genres:[],pu,src:'wiki'};
   let pb=null;if(pu){try{const r=await fetch(pu);if(r.ok)pb=await r.blob()}catch(e){}}
   const cur=items.find(x=>x.id===m.id);if(!cur)return false;
@@ -329,10 +329,10 @@ let metaBusy=false;
 async function fetchAllMeta(force){
   if(metaBusy||!navigator.onLine)return;metaBusy=true;
   try{
-    const todo=items.filter(m=>!m.missing&&(force||(!m.meta&&(!m.metaFail||m.metaFail<13))||(!tmdbKey()&&m.meta&&m.meta.src==='wiki'&&!m.t13)||(tmdbKey()&&m.meta&&m.meta.type==='tv'&&!m.meta.s11)));
+    const todo=items.filter(m=>!m.missing&&(force||(!m.meta&&(!m.metaFail||m.metaFail<13))||(!tmdbKey()&&m.meta&&m.meta.src==='wiki'&&!m.t27)||(tmdbKey()&&m.meta&&m.meta.type==='tv'&&!m.meta.s11)));
     let n=0,bad=0;
     for(const m of todo){
-      n++;m.t13=1;
+      n++;m.t27=1;
       try{if(!(await fetchMeta(m))){const cur=items.find(x=>x.id===m.id);if(cur){cur.metaFail=13;await metaPut(cur)}bad++}}
       catch(e){if(/401|403/.test(e.message)){toast('TMDB key rejected — check it in Settings',5000);break}bad++}
       if(n%4===0||n===todo.length){render();toast('Getting info '+n+'/'+todo.length,1500)}
@@ -678,7 +678,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v26</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v27</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
@@ -696,7 +696,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v26 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v27 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});

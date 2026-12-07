@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v30</title>
+<title>Fredflix v31</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -131,7 +131,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v30</div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v31</div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -147,7 +147,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v30 ===================== */
+/* ===================== Fredflix v31 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -182,7 +182,7 @@ const active={};                    // id -> {ctl,bytes}
 let queue=[];                       // ids waiting
 const interrupted=new Set();
 const prog=()=>LS('ff_prog')||{};
-const cfg=()=>({key:DROPBOX_APP_KEY||LS('ff_key')||'',folder:LS('ff_folder')||''});
+const cfg=()=>({key:DROPBOX_APP_KEY||LS('ff_key')||'',folder:LS('ff_folder')||'',folder2:LS('ff_folder2')||''});
 
 /* ---------- title helpers ---------- */
 function parseName(name){
@@ -382,11 +382,11 @@ function reqHTML(){
 /* ---------- Dropbox auth (PKCE) ---------- */
 const redirectUri=()=>location.origin+location.pathname;
 const b64u=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-async function startAuth(manual){
+async function startAuth(manual,n){
   const {key}=cfg();if(!key){toast('Add the Dropbox app key in Settings first');openSettings();return}
   const ver=b64u(crypto.getRandomValues(new Uint8Array(48)));
   const chal=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
-  LS('ff_ver',ver);LS('ff_manual',!!manual);
+  LS('ff_ver',ver);LS('ff_manual',!!manual);LS('ff_acct',n||1);
   const p=new URLSearchParams({client_id:key,response_type:'code',code_challenge:chal,code_challenge_method:'S256',token_access_type:'offline'});
   if(!manual)p.set('redirect_uri',redirectUri());
   location.href='https://www.dropbox.com/oauth2/authorize?'+p;
@@ -396,18 +396,18 @@ async function exchange(code,useRedirect){
   if(useRedirect)body.set('redirect_uri',redirectUri());
   const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body});
   const j=await r.json();if(!r.ok)throw new Error(j.error_description||j.error||'Auth failed');
-  LS('ff_auth',{access:j.access_token,refresh:j.refresh_token,exp:Date.now()+j.expires_in*1000});
+  LS(LS('ff_acct')===2?'ff_auth2':'ff_auth',{access:j.access_token,refresh:j.refresh_token,exp:Date.now()+j.expires_in*1000});
 }
-async function token(){
-  const a=LS('ff_auth');if(!a)throw new Error('Not connected to Dropbox');
+async function token(n){const K=n===2?'ff_auth2':'ff_auth';
+  const a=LS(K);if(!a)throw new Error('Not connected to Dropbox');
   if(Date.now()<a.exp-60000)return a.access;
   const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',
     body:new URLSearchParams({grant_type:'refresh_token',refresh_token:a.refresh,client_id:cfg().key})});
   const j=await r.json();if(!r.ok)throw new Error(j.error_description||'Auth refresh failed');
-  a.access=j.access_token;a.exp=Date.now()+j.expires_in*1000;LS('ff_auth',a);return a.access;
+  a.access=j.access_token;a.exp=Date.now()+j.expires_in*1000;LS(K,a);return a.access;
 }
-async function dbx(ep,body){
-  const t=await token();
+async function dbx(ep,body,n){
+  const t=await token(n);
   const r=await fetch('https://api.dropboxapi.com/2/'+ep,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});
   if(!r.ok)throw new Error('Dropbox: '+(await r.text()).slice(0,160));
   return r.json();
@@ -417,23 +417,29 @@ async function dbx(ep,body){
 let syncing=false;
 async function sync(silent){
   if(syncing)return;
-  if(!LS('ff_auth')){if(!silent)toast('Connect Dropbox in Settings first');return}
+  if(!LS('ff_auth')&&!LS('ff_auth2')){if(!silent)toast('Connect Dropbox in Settings first');return}
   if(!navigator.onLine){if(!silent)toast('Offline — showing your downloaded movies');return}
   syncing=true;$('#syncBtn').classList.add('spin');
   try{
-    const folder=cfg().folder.replace(/^\/+|\/+$/g,'');
-    const path=folder?('/'+folder):'';
-    let r=await dbx('files/list_folder',{path,recursive:true,limit:2000}),ents=r.entries;
-    while(r.has_more){r=await dbx('files/list_folder/continue',{cursor:r.cursor});ents=ents.concat(r.entries)}
-    const remote=ents.filter(e=>e['.tag']==='file'&&VIDEO_EXT.includes((e.name.split('.').pop()||'').toLowerCase()));
+    const accts=[];if(LS('ff_auth'))accts.push(1);if(LS('ff_auth2')&&cfg().folder2)accts.push(2);
+    const remote=[],okAccts=[];
+    for(const n of accts){
+      try{
+        const fo=(n===2?cfg().folder2:cfg().folder).replace(/^\/+|\/+$/g,'');
+        const path=fo?('/'+fo):'';
+        let r=await dbx('files/list_folder',{path,recursive:true,limit:2000},n),ents=r.entries;
+        while(r.has_more){r=await dbx('files/list_folder/continue',{cursor:r.cursor},n);ents=ents.concat(r.entries)}
+        ents.filter(e=>e['.tag']==='file'&&VIDEO_EXT.includes((e.name.split('.').pop()||'').toLowerCase())).forEach(e=>{e._a=n;remote.push(e)});okAccts.push(n);
+      }catch(err){if(accts.length===1)throw err;toast('Dropbox account '+n+': '+err.message,6000)}
+    }
     const old=new Map(items.map(m=>[m.id,m]));const seen=new Set();
     for(const e of remote){
       seen.add(e.id);const o=old.get(e.id);const pn=Object.assign(parseName(e.name),tvInfo(e.name,e.path_display));
-      const m=Object.assign({dl:'none',bytes:0,chunks:0},o||{},{id:e.id,path:e.path_display,name:e.name,size:e.size,rev:e.rev,up:e.server_modified||e.client_modified||'',missing:false,...pn});
+      const m=Object.assign({dl:'none',bytes:0,chunks:0},o||{},{id:e.id,path:e.path_display,name:e.name,size:e.size,rev:e.rev,up:e.server_modified||e.client_modified||'',missing:false,acct:e._a,...pn});
       await metaPut(m);
     }
     for(const m of old.values()){
-      if(seen.has(m.id))continue;
+      if(seen.has(m.id)||!okAccts.includes(m.acct||1))continue;
       if(m.dl==='done'||m.dl==='partial'){m.missing=true;await metaPut(m)}
       else await metaDel(m.id);
     }
@@ -466,7 +472,7 @@ async function runDownload(m){
   persistStorage();
   let tick=0;const ui=()=>{const n=Date.now();if(n-tick>300){tick=n;paint(true);paintBars()}};
   try{
-    const t=await token();
+    const t=await token(m.acct||1);
     let have=m.bytes||0,idx=m.chunks||0;
     const headers={Authorization:'Bearer '+t,'Dropbox-API-Arg':JSON.stringify({path:m.id})};
     const url='https://content.dropboxapi.com/2/files/download';
@@ -506,7 +512,7 @@ async function removeDl(id,q){
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='visible'){
     for(const id of [...interrupted])enqueue(id);
-    if(LS('ff_auth')&&Date.now()-(LS('ff_last')||0)>10*60*1000)sync(true);
+    if((LS('ff_auth')||LS('ff_auth2'))&&Date.now()-(LS('ff_last')||0)>10*60*1000)sync(true);
   }
 });
 
@@ -570,7 +576,7 @@ async function folderArtFor(name){
 async function folderArt(){
   if(!navigator.onLine)return;
   const root='/'+cfg().folder.replace(/^\/+|\/+$/g,'');const gs={};
-  for(const m of items){const rel=m.path.toLowerCase().startsWith(root.toLowerCase()+'/')?m.path.slice(root.length+1):m.path.replace(/^\//,'');const p=rel.split('/');p.pop();const g=p.join(' / ');if(g&&noArt(m))gs[g]=p[p.length-1]}
+  for(const m of items){const rel=m.path.toLowerCase().startsWith(rootOf(m).toLowerCase()+'/')?m.path.slice(rootOf(m).length+1):m.path.replace(/^\//,'');const p=rel.split('/');p.pop();const g=p.join(' / ');if(g&&noArt(m))gs[g]=p[p.length-1]}
   const fa=LS('ff_fart')||{};let ch=false;
   for(const g of Object.keys(gs)){
     if(fa[g]||fartTried[g])continue;fartTried[g]=1;
@@ -623,7 +629,7 @@ function renderFull(){
   const sort=a=>a.slice().sort((x,y)=>x.title.localeCompare(y.title));
   const down=sort(items.filter(m=>m.dl==='done'));
   const root='/'+cfg().folder.replace(/^\/+|\/+$/g,'');
-  const groups={};for(const m of items){const rel=m.path.toLowerCase().startsWith(root.toLowerCase()+'/')?m.path.slice(root.length+1):m.path.replace(/^\//,'');const parts=rel.split('/');parts.pop();const g=parts.join(' / ')||(root.split('/').pop()||'Videos');(groups[g]=groups[g]||[]).push(m)}
+  const groups={};for(const m of items){const rel=m.path.toLowerCase().startsWith(rootOf(m).toLowerCase()+'/')?m.path.slice(rootOf(m).length+1):m.path.replace(/^\//,'');const parts=rel.split('/');parts.pop();const g=parts.join(' / ')||(root.split('/').pop()||'Videos');(groups[g]=groups[g]||[]).push(m)}
   {const fa=LS('ff_fart')||{};for(const g in groups)for(const m of groups[g])m._fa=fa[g]||''}
   const nsort=a=>a.slice().sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true,sensitivity:'base'}));
   let h=`<div id="c5b">${C5TV}</div>`+reqHTML();
@@ -680,10 +686,11 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v30</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v31</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
+  <h3 style="margin-top:22px">Second Dropbox account ${LS('ff_auth2')?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3><p class="note" style="margin:4px 0 8px">Link a second Dropbox (for example one for movies and one for TV). When Dropbox asks you to sign in, choose the other account. Both show together here.</p>${LS('ff_auth2')?`<div class="meta" style="margin:0 0 6px;color:#fff">${c.folder2?(c.folder2==='/'?'/ (all of Dropbox)':'/'+esc(c.folder2)):'None chosen'}</div><div class="btns"><button class="btn g" data-act="pickFolder2">${c.folder2?'Change folder':'Choose folder'}</button><button class="btn g" data-act="disconnect2">Disconnect</button></div>`:`<div class="btns"><button class="btn r" data-act="connect2">Connect account 2</button></div>`}
   <h3 style="margin-top:22px">Posters &amp; movie info</h3>${TMDB_KEY?'':`<p class="note" style="margin:4px 0 8px">Posters and descriptions are matched automatically from Wikipedia. For better posters, ratings and runtimes, add a free TMDB key.</p><label>TMDB API key (optional)</label><input type="text" id="sTmdb" value="${esc(LS('ff_tmdb')||'')}" autocapitalize="off" autocorrect="off" placeholder="paste your TMDB key">`}<div class="btns" style="margin:6px 0"><button class="btn g" data-act="fetchMeta">Get info now</button><button class="btn g" data-act="refetchMeta">Re-fetch all</button></div>
   <label>Synced folder</label><div class="meta" style="margin:0 0 6px;color:#fff">${c.folder?(c.folder==='/'?'/ (all of Dropbox)':'/'+esc(c.folder)):'None chosen'}</div><div class="btns" style="margin:0 0 4px"><button class="btn g" data-act="pickFolder">${c.folder?'Change folder':'Choose folder'}</button>${items.some(m=>m.dl!=='done'&&!m.missing)?'<button class="btn g" data-act="dlAll">Download everything</button>':''}</div>
   <label class="tg"><input type="checkbox" id="sAuto" ${LS('ff_auto')?'checked':''}> Download new videos automatically when syncing</label>
@@ -698,7 +705,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v30 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v31 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -719,7 +726,7 @@ async function play(id){
     }else{
       if(!navigator.onLine){toast('You\'re offline — download it first to watch offline');return}
       toast('Streaming from Dropbox…',2000);
-      src=(await dbx('files/get_temporary_link',{path:m.id})).link;
+      src=(await dbx('files/get_temporary_link',{path:m.id},m.acct||1)).link;
     }
     curId=id;$('#pTitle').textContent=m.title;$('#player').classList.add('on');
     closeDetail();
@@ -746,6 +753,7 @@ $('#pClose').onclick=closePlayer;
 
 
 /* ---------- folder picker (like GoodReader's "Download Here & Synchronize") ---------- */
+let pickAcct=1;
 let pickStack=[{path:'',display:'/'}];
 async function openPicker(){
   pickStack=[{path:'',display:'/'}];$('#ovSet').classList.remove('on');$('#ovPick').classList.add('on');loadPick();
@@ -754,8 +762,8 @@ async function loadPick(){
   const cur=pickStack[pickStack.length-1],el=$('#picker');
   el.innerHTML=`<div class="ph"><button class="btn g" data-act="pickCancel" style="padding:8px 14px">Cancel</button><b>Choose Folder</b><span style="width:70px"></span></div><div class="pad meta">Loading…</div>`;
   try{
-    let r=await dbx('files/list_folder',{path:cur.path,limit:2000}),ents=r.entries;
-    while(r.has_more){r=await dbx('files/list_folder/continue',{cursor:r.cursor});ents=ents.concat(r.entries)}
+    let r=await dbx('files/list_folder',{path:cur.path,limit:2000},pickAcct),ents=r.entries;
+    while(r.has_more){r=await dbx('files/list_folder/continue',{cursor:r.cursor},pickAcct);ents=ents.concat(r.entries)}
     const col=(a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true,sensitivity:'base'});
     const dirs=ents.filter(e=>e['.tag']==='folder').sort(col),files=ents.filter(e=>e['.tag']==='file').sort(col);
     const nv=files.filter(e=>VIDEO_EXT.includes((e.name.split('.').pop()||'').toLowerCase())).length;
@@ -768,12 +776,13 @@ async function loadPick(){
   }catch(e){el.innerHTML=`<div class="ph"><button class="btn g" data-act="pickCancel" style="padding:8px 14px">Cancel</button><b>Choose Folder</b><span style="width:70px"></span></div><div class="pad meta">${esc(e.message)}</div>`}
 }
 
+function rootOf(m){return '/'+((m.acct===2?cfg().folder2:cfg().folder)||'').replace(/^\/+|\/+$/g,'')}
 function isIPH(){return /iPhone|iPod/.test(navigator.userAgent)&&!/[?&]full=1/.test(location.search)}
 function renderLib(){
   const main=$('#main');
   const root='/'+cfg().folder.replace(/^\/+|\/+$/g,'');
   const shows={},movies=[];
-  for(const m of items){if(m.missing)continue;const rel=m.path.toLowerCase().startsWith(root.toLowerCase()+'/')?m.path.slice(root.length+1):m.path.replace(/^\//,'');const parts=rel.split('/');parts.pop();const g=parts.join(' / ');if(g)(shows[g]=shows[g]||[]).push(m);else movies.push(m)}
+  for(const m of items){if(m.missing)continue;const rel=m.path.toLowerCase().startsWith(rootOf(m).toLowerCase()+'/')?m.path.slice(rootOf(m).length+1):m.path.replace(/^\//,'');const parts=rel.split('/');parts.pop();const g=parts.join(' / ');if(g)(shows[g]=shows[g]||[]).push(m);else movies.push(m)}
   const ent=[];
   movies.forEach(m=>ent.push({n:dispT(m),s:m.year||'',eps:null}));
   for(const g in shows)ent.push({n:g,s:shows[g].length+' item'+(shows[g].length===1?'':'s'),eps:shows[g]});
@@ -818,11 +827,14 @@ document.addEventListener('click',async e=>{
     else if(a==='closeSet'){saveCfg();$('#ovSet').classList.remove('on')}
     else if(a==='openSet')openSettings();
     else if(a==='sync')sync();
-    else if(a==='pickFolder'){saveCfg();openPicker()}
+    else if(a==='pickFolder'){pickAcct=1;saveCfg();openPicker()}
+    else if(a==='pickFolder2'){pickAcct=2;saveCfg();openPicker()}
+    else if(a==='connect2'){saveCfg();startAuth(false,2)}
+    else if(a==='disconnect2'){LS('ff_auth2',null);toast('Account 2 disconnected');openSettings()}
     else if(a==='pickCancel')$('#ovPick').classList.remove('on');
     else if(a==='pickUp'){pickStack.pop();loadPick()}
     else if(a==='pickOpen'){pickStack.push({path:ac.dataset.p,display:ac.dataset.d});loadPick()}
-    else if(a==='pickUse'){const cur=pickStack[pickStack.length-1];LS('ff_folder',cur.display.replace(/^\/+|\/+$/g,'')||'/');$('#ovPick').classList.remove('on');items=[];for(const m of await metaAll()){if(m.dl==='none')await metaDel(m.id)}items=await metaAll();render();sync()}
+    else if(a==='pickUse'){const cur=pickStack[pickStack.length-1];LS(pickAcct===2?'ff_folder2':'ff_folder',cur.display.replace(/^\/+|\/+$/g,'')||'/');$('#ovPick').classList.remove('on');items=[];for(const m of await metaAll()){if(m.dl==='none'&&(m.acct||1)===pickAcct)await metaDel(m.id)}items=await metaAll();render();sync()}
     else if(a==='syncAll'){await syncAll()}
     else if(a==='reqAdd')reqAdd();
     else if(a==='libReq'){rqDraft=(($('#lqIn')||{}).value||'');reqAdd()}
@@ -896,13 +908,14 @@ function showLock(){return new Promise(res=>{
   // partial downloads from a previous session show as partial; normalize stale states
   const q=new URLSearchParams(location.search);
   if(q.get('code')){
-    try{await exchange(q.get('code'),true);toast('Dropbox connected!')}catch(e){toast(e.message,6000)}
+    const a2=LS('ff_acct')===2;try{await exchange(q.get('code'),true);toast('Dropbox connected!')}catch(e){toast(e.message,6000)}LS('ff_acct',1);
+    if(a2&&LS('ff_auth2')&&!cfg().folder2){pickAcct=2;history.replaceState(null,'',location.pathname);render();openPicker();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});return}
     if(LS('ff_auth')&&!cfg().folder){history.replaceState(null,'',location.pathname);render();openPicker();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});return}
     history.replaceState(null,'',location.pathname);
   }else if(q.get('error')){history.replaceState(null,'',location.pathname)}
   render();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
-  if(LS('ff_auth')&&cfg().folder)sync(true);
+  if((LS('ff_auth')&&cfg().folder)||(LS('ff_auth2')&&cfg().folder2))sync(true);
 })();
 </script>
 </body>

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v29</title>
+<title>Fredflix v30</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -86,7 +86,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 #stat .btn{font-size:14px;padding:9px 14px}
 #stat .sb{flex:1 0 100%;height:5px;background:#333;border-radius:3px;overflow:hidden}#stat .sb i{display:block;height:100%;background:#1e8e3e}
 #c5b{padding-top:64px;text-align:center;background:#000}
-.sh{display:flex;align-items:center;gap:10px;padding:12px 0 6px;font-weight:700;font-size:15px;border-bottom:1px solid #333}.sh small{color:#888;font-weight:400;font-size:12px}.sh .dls{margin-left:auto;background:#e50914;color:#fff;border:0;border-radius:4px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}.sh .dls.ok{background:#1e8e3e}.fbar{padding:10px 4% 0;display:flex}.sh .dls.rm,.fbar .dls.rm{margin-left:6px;background:#444}.sh .dls.del,.fbar .dls.del{background:#555}.fbar .dls{margin-left:auto;background:#e50914;color:#fff;border:0;border-radius:4px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}.fbar .dls.ok{background:#1e8e3e}
+.sh{display:flex;align-items:center;gap:10px;padding:12px 0 6px;font-weight:700;font-size:15px;border-bottom:1px solid #333}.sh small{color:#888;font-weight:400;font-size:12px}.sh .dls{margin-left:auto;background:#e50914;color:#fff;border:0;border-radius:4px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}.sh .dls.ok{background:#1e8e3e}.fbar{padding:10px 4% 0;display:flex}.sh .dls.rm,.fbar .dls.rm{margin-left:6px;background:#444}.sh .dls.del,.fbar .dls.del{background:#555}#lib{padding:12px 4% 40px}#lib .lh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}#lib .lh a{color:#999;font-size:13px;text-decoration:underline;cursor:pointer}#lib .lq{display:flex;gap:8px}#lib .lq input{flex:1;min-width:0;font-size:17px;padding:13px 14px;border-radius:8px;border:1px solid #444;background:#222;color:#fff}#lib .lq .btn{font-size:16px;padding:0 16px;white-space:nowrap}#lhint{color:#bbb;font-size:14px;min-height:20px;margin:8px 2px}#lib .lr{padding:13px 4px;border-bottom:1px solid #2a2a2a}#lib .lr b{font-size:17px;font-weight:600}#lib .lr span{color:#888;font-size:13px;margin-left:8px}#lib summary{cursor:pointer;list-style:none}#lib .le{color:#aaa;font-size:14px;padding:6px 0 2px 14px}#lib .lc{color:#777;text-align:center;font-size:13px;margin:18px 0 8px}#lib .lrq{margin-top:14px;color:#999;font-size:13px}.fbar .dls{margin-left:auto;background:#e50914;color:#fff;border:0;border-radius:4px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer}.fbar .dls.ok{background:#1e8e3e}
 .fbar.q{flex-wrap:wrap;gap:8px;padding:8px 4% 4px;justify-content:flex-start}.fbar.q .dls{margin-left:0}
 .edl{flex:0 0 auto;background:#e50914;color:#fff;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;cursor:pointer}.dlc{position:absolute;right:8px;bottom:40px;z-index:3;background:#e50914;color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;cursor:pointer}.card{position:relative}
 .fh{flex-wrap:wrap}.fh .fbar.q{padding:0;gap:6px;margin:0}.fh .dls{padding:5px 9px;font-size:12px}
@@ -131,7 +131,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v29</div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v30</div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -147,7 +147,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v29 ===================== */
+/* ===================== Fredflix v30 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -607,7 +607,8 @@ function featured(){
   if(!pool.length)return null;
   const day=Math.floor(Date.now()/864e5);return pool[day%pool.length];
 }
-function render(){
+function render(){if(isIPH()&&items.length){renderLib();return}renderFull()}
+function renderFull(){
   const main=$('#main');
   if(!items.length){
     const au=!!LS('ff_auth'),fo=cfg().folder;
@@ -679,7 +680,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v29</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v30</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
@@ -697,7 +698,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v29 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v30 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -767,6 +768,27 @@ async function loadPick(){
   }catch(e){el.innerHTML=`<div class="ph"><button class="btn g" data-act="pickCancel" style="padding:8px 14px">Cancel</button><b>Choose Folder</b><span style="width:70px"></span></div><div class="pad meta">${esc(e.message)}</div>`}
 }
 
+function isIPH(){return /iPhone|iPod/.test(navigator.userAgent)&&!/[?&]full=1/.test(location.search)}
+function renderLib(){
+  const main=$('#main');
+  const root='/'+cfg().folder.replace(/^\/+|\/+$/g,'');
+  const shows={},movies=[];
+  for(const m of items){if(m.missing)continue;const rel=m.path.toLowerCase().startsWith(root.toLowerCase()+'/')?m.path.slice(root.length+1):m.path.replace(/^\//,'');const parts=rel.split('/');parts.pop();const g=parts.join(' / ');if(g)(shows[g]=shows[g]||[]).push(m);else movies.push(m)}
+  const ent=[];
+  movies.forEach(m=>ent.push({n:dispT(m),s:m.year||'',eps:null}));
+  for(const g in shows)ent.push({n:g,s:shows[g].length+' item'+(shows[g].length===1?'':'s'),eps:shows[g]});
+  ent.sort((a,b)=>a.n.localeCompare(b.n,undefined,{sensitivity:'base'}));
+  const row=e=>{const nm=esc(e.n),k=esc(e.n.toLowerCase());
+    if(!e.eps)return '<div class="lr" data-n="'+k+'"><b>'+nm+'</b><span>'+esc(e.s)+'</span></div>';
+    return '<details class="lr" data-n="'+k+'"><summary><b>'+nm+'</b><span>'+esc(e.s)+'</span></summary>'+e.eps.slice().sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true,sensitivity:'base'})).map(m=>'<div class="le">'+esc(m.name.replace(/\.[^.]+$/,''))+'</div>').join('')+'</details>'};
+  const rl=reqs().slice().sort((a,b)=>b.ts-a.ts);
+  main.innerHTML='<div id="lib"><div class="lh"><div class="logo">Fredflix</div><a data-act="fullApp">Full app</a></div>'+
+   '<div class="lq"><input id="lqIn" type="search" placeholder="Search, or type a title to request" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button class="btn r" data-act="libReq">🎟 Request</button></div>'+
+   '<div id="lhint"></div><div id="llist">'+ent.map(row).join('')+'</div><div class="lc">'+ent.length+' titles</div>'+
+   (rl.length?'<div class="lrq"><b>Requested:</b> '+rl.slice(0,12).map(r=>esc(r.text)).join(' · ')+'</div>':'')+'</div>';
+}
+document.addEventListener('input',e=>{if(e.target.id==='lqIn'){const q=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll('#llist .lr').forEach(r=>{const ok=!q||r.dataset.n.includes(q);r.style.display=ok?'':'none';if(ok)n++});const h=$('#lhint');if(h)h.textContent=!q?'':(n?n+' in the library — not here? tap Request':'Not in the library — tap Request to ask for it')}});
+document.addEventListener('keydown',e=>{if(e.target.id==='lqIn'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
 /* ---------- events ---------- */
 function reqAdd(){
   const el=$('#rqIn');const t=(el?el.value:rqDraft).trim();if(!t){toast('Type a title first');return}
@@ -803,6 +825,8 @@ document.addEventListener('click',async e=>{
     else if(a==='pickUse'){const cur=pickStack[pickStack.length-1];LS('ff_folder',cur.display.replace(/^\/+|\/+$/g,'')||'/');$('#ovPick').classList.remove('on');items=[];for(const m of await metaAll()){if(m.dl==='none')await metaDel(m.id)}items=await metaAll();render();sync()}
     else if(a==='syncAll'){await syncAll()}
     else if(a==='reqAdd')reqAdd();
+    else if(a==='libReq'){rqDraft=(($('#lqIn')||{}).value||'');reqAdd()}
+    else if(a==='fullApp'){location.href=location.pathname+'?full=1'}
     else if(a==='reqPrint')reqPrint(id);
     else if(a==='togg'){const o=LS('ff_open')||{};const g=ac.dataset.g;if(o[g])delete o[g];else o[g]=1;LS('ff_open',o);render()}
     else if(a==='toggAll'){const o=LS('ff_open')||{};if(Object.keys(o).length)LS('ff_open',{});else{const n={};for(const g of gNames)n[g]=1;LS('ff_open',n)}render()}

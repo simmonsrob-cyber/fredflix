@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v34</title>
+<title>Fredflix v35</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -131,7 +131,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v34</div><div id="acctInd" style="display:flex;gap:6px;margin-left:10px;align-items:center;font-size:11px;color:#ddd;flex-wrap:wrap"></div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v35</div><div id="acctInd" style="display:flex;gap:6px;margin-left:10px;align-items:center;font-size:11px;color:#ddd;flex-wrap:wrap"></div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -147,7 +147,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v34 ===================== */
+/* ===================== Fredflix v35 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -689,7 +689,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v34</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v35</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
@@ -708,7 +708,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v34 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v35 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -887,7 +887,7 @@ async function paintAcct(){
     let nm=LS('ff_nm'+n)||'';let ok=has;
     if(has&&!nm){try{const r=await dbx('users/get_current_account',null,n);nm=(r&&r.name&&r.name.display_name)||(r&&r.email)||'';if(nm)LS('ff_nm'+n,nm)}catch(e){ok=false}}
     if(!has)LS('ff_nm'+n,'');
-    rows.push('<span style="display:inline-flex;align-items:center;gap:4px;background:#222;border-radius:4px;padding:2px 6px"><i style="width:9px;height:9px;border-radius:2px;display:inline-block;background:'+(ok?'#1fd14f':'#666')+'"></i>'+n+': '+(has?(nm||'Account '+n):'not connected')+'</span>');
+    rows.push('<span style="display:inline-flex;align-items:center;gap:4px;background:#222;border-radius:4px;padding:2px 6px"><i style="width:9px;height:9px;border-radius:2px;display:inline-block;background:'+(ok?'#1fd14f':'#666')+'"></i>'+(n===1?'TV Shows':'Movies')+': '+(has?'connected':'not connected')+'</span>');
   }
   el.innerHTML=rows.join('');
 }

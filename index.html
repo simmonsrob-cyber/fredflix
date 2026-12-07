@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v36</title>
+<title>Fredflix v37</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -131,7 +131,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v36</div><div id="acctInd" style="display:flex;gap:6px;margin-left:10px;align-items:center;font-size:11px;color:#ddd;flex-wrap:wrap"></div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v37</div><div id="acctInd" style="display:flex;gap:6px;margin-left:10px;align-items:center;font-size:11px;color:#ddd;flex-wrap:wrap"></div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -147,7 +147,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v36 ===================== */
+/* ===================== Fredflix v37 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -182,7 +182,8 @@ const active={};                    // id -> {ctl,bytes}
 let queue=[];                       // ids waiting
 const interrupted=new Set();
 const prog=()=>LS('ff_prog')||{};
-const APP2K='n4158lfic1ctvzt';
+const APP2K='5jyuzztjh6epdnb';
+try{if(localStorage.getItem('ff_auth2')&&localStorage.getItem('ff_app2')!==APP2K){['ff_auth2','ff_folder2','ff_nm2'].forEach(k=>localStorage.removeItem(k))}}catch(e){}
 const cfg=()=>({key:DROPBOX_APP_KEY||LS('ff_key')||'',folder:LS('ff_folder')||'',folder2:LS('ff_folder2')||''});
 
 /* ---------- title helpers ---------- */
@@ -387,7 +388,7 @@ async function startAuth(manual,n){
   const {key}=cfg();if(!key){toast('Add the Dropbox app key in Settings first');openSettings();return}
   const ver=b64u(crypto.getRandomValues(new Uint8Array(48)));
   const chal=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(ver)));
-  LS('ff_ver',ver);LS('ff_manual',!!manual);LS('ff_acct',n||1);
+  LS('ff_ver',ver);LS('ff_manual',!!manual);LS('ff_acct',n||1);if(n===2)localStorage.setItem('ff_app2',APP2K);
   const p=new URLSearchParams({client_id:(n===2?APP2K:key),response_type:'code',code_challenge:chal,code_challenge_method:'S256',token_access_type:'offline'});
   if(!manual)p.set('redirect_uri',redirectUri());if(n===2)p.set('force_reauthentication','true');
   location.href='https://www.dropbox.com/oauth2/authorize?'+p;
@@ -689,7 +690,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v36</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v37</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
@@ -708,7 +709,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v36 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v37 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});

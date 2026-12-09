@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v41</title>
+<title>Fredflix v42</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -131,7 +131,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v41</div><div id="acctInd" style="display:flex;gap:10px;margin-left:14px;align-items:center;font-size:18px;font-weight:700;color:#fff;flex-wrap:wrap"></div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v42</div><div id="acctInd" style="display:flex;gap:10px;margin-left:14px;align-items:center;font-size:18px;font-weight:700;color:#fff;flex-wrap:wrap"></div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -147,7 +147,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v41 ===================== */
+/* ===================== Fredflix v42 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -391,7 +391,9 @@ async function startAuth(manual,n){
   LS('ff_ver',ver);LS('ff_manual',!!manual);LS('ff_acct',n||1);if(n===2)localStorage.setItem('ff_app2',APP2K);
   const p=new URLSearchParams({client_id:(n===2?APP2K:key),response_type:'code',code_challenge:chal,code_challenge_method:'S256',token_access_type:'offline'});
   if(!manual)p.set('redirect_uri',redirectUri());if(n===2)p.set('force_reauthentication','true');
-  location.href='https://www.dropbox.com/oauth2/authorize?'+p;
+  const url='https://www.dropbox.com/oauth2/authorize?'+p;
+  try{location.assign(url)}catch(e){toast('Could not open Dropbox: '+e.message,6000);return}
+  setTimeout(()=>{if(!document.hidden)toast('Dropbox did not open. Open this page in Safari, or use Settings > Use code instead.',9000)},2500);
 }
 async function exchange(code,useRedirect){
   const body=new URLSearchParams({code,grant_type:'authorization_code',code_verifier:LS('ff_ver')||'',client_id:(LS('ff_acct')===2?APP2K:cfg().key)});
@@ -694,7 +696,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v41</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v42</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
@@ -713,7 +715,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v41 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v42 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -837,7 +839,7 @@ document.addEventListener('click',async e=>{
     else if(a==='sync')sync();
     else if(a==='pickFolder'){pickAcct=1;saveCfg();openPicker()}
     else if(a==='pickFolder2'){pickAcct=2;saveCfg();openPicker()}
-    else if(a==='connect2'){saveCfg();startAuth(false,2)}
+    else if(a==='connect2'){saveCfg();startAuth(false,2).catch(e=>toast('Sign-in error: '+e.message,8000))}
     else if(a==='disconnect2'){LS('ff_auth2',null);toast('Account 2 disconnected');openSettings()}
     else if(a==='pickCancel')$('#ovPick').classList.remove('on');
     else if(a==='pickUp'){pickStack.pop();loadPick()}
@@ -856,7 +858,7 @@ document.addEventListener('click',async e=>{
     else if(a==='fetchMeta'||a==='refetchMeta'){saveCfg();$('#ovSet').classList.remove('on');fetchAllMeta(a==='refetchMeta')}
     else if(a==='toggleOff'){LS('ff_off',!LS('ff_off'));render()}
     else if(a==='dlAll'){for(const m of items)if(m.dl!=='done'&&!m.missing)enqueue(m.id);toast('Queued all downloads');$('#ovSet').classList.remove('on')}
-    else if(a==='connect'){saveCfg();startAuth(false)}
+    else if(a==='connect'){saveCfg();startAuth(false).catch(e=>toast('Sign-in error: '+e.message,8000))}
     else if(a==='connectManual'){saveCfg();$('#codeBox').style.display='block';startManual()}
     else if(a==='submitCode'){
       try{await exchange($('#sCode').value.trim(),false);toast('Connected!');if(!cfg().folder)openPicker();else{$('#ovSet').classList.remove('on');sync()}}catch(err){toast(err.message,5000)}
@@ -898,7 +900,7 @@ async function paintAcct(){
 }
 paintAcct();setInterval(paintAcct,20000);
 
-/* ---------- v41: stop, per-item speed bars, total panel ---------- */
+/* ---------- v42: stop, per-item speed bars, total panel ---------- */
 (function(){
   const st=document.createElement('style');
   st.textContent='#dlPanel{position:fixed;left:0;right:0;z-index:40;background:#111;border-bottom:1px solid #333;display:none}#dlPanel .dpi{height:8px;background:#333}#dlPanel .dpi i{display:block;height:100%;width:0;background:#e50914;transition:width .4s}#dlPanel .dpt{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 14px;font-size:15px;color:#fff}#dlPanel .dpt span{color:#ccc;flex:1;min-width:160px}#dlStopAll{background:#e50914;color:#fff;border:0;border-radius:6px;padding:7px 14px;font-weight:700;font-size:14px}.dlx{position:absolute;left:0;right:0;bottom:0;height:22px;background:#2a2a2a;z-index:3;overflow:hidden}.dlx i{position:absolute;left:0;top:0;bottom:0;width:0;background:#e50914;transition:width .4s}.dlx span{position:relative;display:block;text-align:center;font-size:12px;line-height:22px;font-weight:700;color:#fff;text-shadow:0 0 3px #000}.erow{position:relative}.erow.dlon{padding-bottom:28px}';
@@ -976,7 +978,7 @@ function showLock(){return new Promise(res=>{
     if(a2&&LS('ff_auth2')&&!cfg().folder2){pickAcct=2;history.replaceState(null,'',location.pathname);render();openPicker();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});return}
     if(LS('ff_auth')&&!cfg().folder){history.replaceState(null,'',location.pathname);render();openPicker();if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});return}
     history.replaceState(null,'',location.pathname);
-  }else if(q.get('error')){history.replaceState(null,'',location.pathname)}
+  }else if(q.get('error')){toast('Dropbox said: '+(q.get('error_description')||q.get('error')),9000);history.replaceState(null,'',location.pathname)}
   render();
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   if((LS('ff_auth')&&cfg().folder)||(LS('ff_auth2')&&cfg().folder2))sync(true);

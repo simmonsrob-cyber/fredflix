@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v42</title>
+<title>Fredflix v43</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -131,7 +131,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v42</div><div id="acctInd" style="display:flex;gap:10px;margin-left:14px;align-items:center;font-size:18px;font-weight:700;color:#fff;flex-wrap:wrap"></div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v43</div><div id="acctInd" style="display:flex;gap:10px;margin-left:14px;align-items:center;font-size:18px;font-weight:700;color:#fff;flex-wrap:wrap"></div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -147,7 +147,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v42 ===================== */
+/* ===================== Fredflix v43 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -696,7 +696,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v42</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v43</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
@@ -710,12 +710,14 @@ function openSettings(){
   ${DROPBOX_APP_KEY?'':`<label>Redirect URI to add in the Dropbox App Console</label><code>${esc(redirectUri())}</code>`}
   <h3 style="margin-top:22px">Storage</h3><div id="stor" class="meta">Checking…</div>
   <div class="btns"><button class="btn g" data-act="persist">Ask iOS to keep my files</button><button class="btn g" data-act="wipe">Delete all downloads</button></div>
+  <div class="btns"><button class="btn g" data-act="signoutAll">Sign out of both Dropboxes</button><button class="btn r" data-act="resetAll">Reset everything</button></div>
+  <p class="note" style="margin:4px 0 8px">Reset everything signs out of both Dropboxes and deletes all downloaded videos, sync records, posters and chosen folders from this device. Nothing in Dropbox itself is touched.</p>
   ${DROPBOX_APP_KEY?'':`<h3 style="margin-top:22px">One-time Dropbox setup</h3>
   <ol><li>Go to dropbox.com/developers/apps → Create app → Scoped access → <b>App folder</b> → name it e.g. “Fredflix”.</li>
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v42 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v43 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -864,6 +866,8 @@ document.addEventListener('click',async e=>{
       try{await exchange($('#sCode').value.trim(),false);toast('Connected!');if(!cfg().folder)openPicker();else{$('#ovSet').classList.remove('on');sync()}}catch(err){toast(err.message,5000)}
     }
     else if(a==='disconnect'){LS('ff_auth',null);toast('Disconnected');openSettings()}
+    else if(a==='signoutAll'){if(!confirm('Sign out of both Dropbox accounts on this device? Downloaded videos stay.'))return;await signOutAll();location.href=location.pathname}
+    else if(a==='resetAll'){if(!confirm('Reset Fredflix? This signs out of both Dropboxes and deletes every downloaded video, all sync records, posters and chosen folders from this device. Your Dropbox files are not touched.'))return;toast('Resetting…');await signOutAll();await resetAll();location.href=location.pathname}
     else if(a==='persist'){const ok=await navigator.storage?.persist?.();toast(ok?'Storage marked persistent':'Browser declined — add Fredflix to your Home Screen to improve this',4000)}
     else if(a==='wipe'){
       if(!confirm('Delete every downloaded movie from this device?'))return;
@@ -900,7 +904,7 @@ async function paintAcct(){
 }
 paintAcct();setInterval(paintAcct,20000);
 
-/* ---------- v42: stop, per-item speed bars, total panel ---------- */
+/* ---------- v43: stop, per-item speed bars, total panel ---------- */
 (function(){
   const st=document.createElement('style');
   st.textContent='#dlPanel{position:fixed;left:0;right:0;z-index:40;background:#111;border-bottom:1px solid #333;display:none}#dlPanel .dpi{height:8px;background:#333}#dlPanel .dpi i{display:block;height:100%;width:0;background:#e50914;transition:width .4s}#dlPanel .dpt{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 14px;font-size:15px;color:#fff}#dlPanel .dpt span{color:#ccc;flex:1;min-width:160px}#dlStopAll{background:#e50914;color:#fff;border:0;border-radius:6px;padding:7px 14px;font-weight:700;font-size:14px}.dlx{position:absolute;left:0;right:0;bottom:0;height:22px;background:#2a2a2a;z-index:3;overflow:hidden}.dlx i{position:absolute;left:0;top:0;bottom:0;width:0;background:#e50914;transition:width .4s}.dlx span{position:relative;display:block;text-align:center;font-size:12px;line-height:22px;font-weight:700;color:#fff;text-shadow:0 0 3px #000}.erow{position:relative}.erow.dlon{padding-bottom:28px}';
@@ -966,6 +970,17 @@ function showLock(){return new Promise(res=>{
   setTimeout(()=>d.querySelector('#lkIn').focus(),100);
 })}
 
+/* ---------- v43: sign out + reset ---------- */
+const rmLS=ks=>ks.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+async function signOutAll(){
+  for(const n of [1,2]){try{const t=await token(n);if(t)await fetch('https://api.dropboxapi.com/2/auth/token/revoke',{method:'POST',headers:{Authorization:'Bearer '+t}})}catch(e){}}
+  rmLS(['ff_auth','ff_auth2','ff_nm1','ff_nm2','ff_app2','ff_acct','ff_ver','ff_manual']);
+}
+async function resetAll(){
+  rmLS(['ff_folder','ff_folder2','ff_last','ff_open']);
+  try{(await dbp).close()}catch(e){}
+  await new Promise(res=>{const q=indexedDB.deleteDatabase('fredflix');q.onsuccess=q.onerror=q.onblocked=()=>res()});
+}
 /* ---------- boot ---------- */
 (async()=>{
   if(needUnlock())await showLock();

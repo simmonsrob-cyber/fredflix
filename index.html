@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v48</title>
+<title>Fredflix v49</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -131,7 +131,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v48</div><div id="acctInd" style="display:flex;gap:10px;margin-left:14px;align-items:center;font-size:18px;font-weight:700;color:#fff;flex-wrap:wrap"></div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v49</div><div id="acctInd" style="display:flex;gap:10px;margin-left:14px;align-items:center;font-size:18px;font-weight:700;color:#fff;flex-wrap:wrap"></div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -147,7 +147,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v48 ===================== */
+/* ===================== Fredflix v49 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -698,7 +698,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v48</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v49</span></h2></div>
   <div class="pad">
   <button class="btn r" data-act="resetAll" style="display:block;width:100%;font-size:17px;padding:14px;margin-bottom:6px">🗑 Reset &amp; delete everything</button>
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
@@ -720,7 +720,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v48 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v49 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -901,14 +901,14 @@ async function paintAcct(){
     let nm=LS('ff_nm'+n)||'';let ok=has;
     if(has&&(!nm||!LS('ff_em'+n))){try{const r=await dbx('users/get_current_account',null,n);nm=(r&&r.name&&r.name.display_name)||(r&&r.email)||'';if(nm)LS('ff_nm'+n,nm);if(r&&r.email)LS('ff_em'+n,r.email)}catch(e){ok=false}}
     if(!has){LS('ff_nm'+n,'');LS('ff_em'+n,'')}
-    rows.push('<span '+(has?'onclick="acctMenu('+n+')" ':'onclick="startAuth(false,'+n+')" ')+'style="cursor:pointer+';display:inline-flex;align-items:center;gap:8px;background:#222;border-radius:8px;padding:8px 14px"><i style="width:20px;height:20px;border-radius:4px;display:inline-block;background:'+(ok?'#1fd14f':'#666')+'"></i>'+(n===2?'1. Movies':'2. TV Shows')+': '+(has?'connected':'tap to sign in')+' <small style="font-weight:400;opacity:.8">'+(has&&LS('ff_em'+n)?LS('ff_em'+n):(n===2?'fredbox6969@gmail.com':'fredbox420@gmail.com'))+'</small>'+'</span>');
+    rows.push('<span '+(has?'onclick="acctMenu('+n+')" ':'onclick="startAuth(false,'+n+')" ')+'style="cursor:pointer;display:inline-flex;align-items:center;gap:8px;background:#222;border-radius:8px;padding:8px 14px"><i style="width:20px;height:20px;border-radius:4px;display:inline-block;background:'+(ok?'#1fd14f':'#666')+'"></i>'+(n===2?'1. Movies':'2. TV Shows')+': '+(has?'connected':'tap to sign in')+' <small style="font-weight:400;opacity:.8">'+(has&&LS('ff_em'+n)?LS('ff_em'+n):(n===2?'fredbox6969@gmail.com':'fredbox420@gmail.com'))+'</small>'+'</span>');
   }
   el.innerHTML=rows.join('');
 }
 paintAcct();setInterval(paintAcct,20000);
 (function(){const st=document.createElement('style');st.textContent='#main:has(#empty){padding-top:var(--navh,110px)}#c5b{padding-top:max(64px,calc(var(--navh,64px) - 14px))}';document.head.appendChild(st);const nav=document.getElementById('nav');if(!nav)return;const set=()=>document.documentElement.style.setProperty('--navh',nav.offsetHeight+'px');set();try{new ResizeObserver(set).observe(nav)}catch(e){addEventListener('resize',set)}setTimeout(set,500);setTimeout(set,2000)})();
 
-/* ---------- v48: stop, per-item speed bars, total panel ---------- */
+/* ---------- v49: stop, per-item speed bars, total panel ---------- */
 (function(){
   const st=document.createElement('style');
   st.textContent='#dlPanel{position:fixed;left:0;right:0;z-index:40;background:#111;border-bottom:1px solid #333;display:none}#dlPanel .dpi{height:8px;background:#333}#dlPanel .dpi i{display:block;height:100%;width:0;background:#e50914;transition:width .4s}#dlPanel .dpt{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 14px;font-size:15px;color:#fff}#dlPanel .dpt span{color:#ccc;flex:1;min-width:160px}#dlStopAll{background:#e50914;color:#fff;border:0;border-radius:6px;padding:7px 14px;font-weight:700;font-size:14px}.dlx{position:absolute;left:0;right:0;bottom:0;height:22px;background:#2a2a2a;z-index:3;overflow:hidden}.dlx i{position:absolute;left:0;top:0;bottom:0;width:0;background:#e50914;transition:width .4s}.dlx span{position:relative;display:block;text-align:center;font-size:12px;line-height:22px;font-weight:700;color:#fff;text-shadow:0 0 3px #000}.erow{position:relative}.erow.dlon{padding-bottom:28px}';
@@ -959,7 +959,7 @@ addEventListener('scroll',()=>$('#nav').classList.toggle('solid',scrollY>40),{pa
   const u=c.toDataURL('image/png');for(const r of ['apple-touch-icon','icon']){const l=document.createElement('link');l.rel=r;l.href=u;document.head.appendChild(l)}})();
 
 const C5TV1=`<svg viewBox="0 0 320 200" width="280" style="max-width:86vw;display:block;margin:0 auto 10px" xmlns="http://www.w3.org/2000/svg"><rect x="204" y="34" width="104" height="76" rx="8" fill="#111" stroke="#e50914" stroke-width="5"/><rect x="212" y="42" width="88" height="60" rx="3" fill="#2a0005"/><polygon points="238,56 238,88 268,72" fill="#e50914"/><path d="M240 34 L226 14 M272 34 L288 14" stroke="#888" stroke-width="3" fill="none"/><rect x="246" y="110" width="12" height="10" fill="#444"/><rect x="226" y="120" width="52" height="6" rx="2" fill="#444"/><path d="M40 112 L22 56 L40 56 L66 100Z" fill="#8e0710" stroke="#000" stroke-width="2"/><rect x="8" y="50" width="42" height="7" rx="3" fill="#b20710" stroke="#000" stroke-width="2"/><ellipse cx="112" cy="118" rx="84" ry="24" fill="#e50914" stroke="#000" stroke-width="3"/><path d="M180 104 Q204 112 196 124 Q186 134 176 134Z" fill="#b20710" stroke="#000" stroke-width="2"/><path d="M96 128 L52 158 L108 158 L140 130Z" fill="#8e0710" stroke="#000" stroke-width="2"/><ellipse cx="86" cy="164" rx="12" ry="7" fill="#333" stroke="#000" stroke-width="2"/><ellipse cx="122" cy="164" rx="12" ry="7" fill="#333" stroke="#000" stroke-width="2"/><circle cx="160" cy="110" r="9" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="182" cy="112" r="9" fill="#fff" stroke="#000" stroke-width="2"/><circle cx="164" cy="111" r="4" fill="#000"/><circle cx="186" cy="113" r="4" fill="#000"/><path d="M158 128 Q172 140 188 128" stroke="#000" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="84" cy="124" r="4" fill="#fff" opacity=".6"/><circle cx="96" cy="124" r="4" fill="#fff" opacity=".6"/><circle cx="108" cy="124" r="4" fill="#fff" opacity=".6"/><circle cx="120" cy="124" r="4" fill="#fff" opacity=".6"/><circle cx="132" cy="124" r="4" fill="#fff" opacity=".6"/><g stroke="#000" stroke-width="2"><circle cx="70" cy="184" r="8" fill="#222"/><circle cx="96" cy="184" r="8" fill="#222"/><circle cx="122" cy="184" r="8" fill="#222"/><circle cx="148" cy="184" r="8" fill="#222"/></g><path d="M60 176 H160" stroke="#555" stroke-width="3"/><rect x="214" y="150" width="30" height="34" rx="3" fill="#fff" stroke="#e50914" stroke-width="3"/><path d="M222 150 V184 M232 150 V184" stroke="#e50914" stroke-width="4"/><circle cx="220" cy="146" r="7" fill="#fff3c4"/><circle cx="230" cy="143" r="7" fill="#fff3c4"/><circle cx="240" cy="147" r="7" fill="#fff3c4"/><text x="160" y="198" font-family="Impact,sans-serif" font-size="12" fill="#e50914" text-anchor="middle" letter-spacing="1">C-5 BINGE WATCHING</text><ellipse cx="172" cy="131" rx="9" ry="1" fill="#5a0a0a" stroke="#000" stroke-width="2"><animate attributeName="ry" values="1;6;1;6;1;1" keyTimes="0;.25;.45;.65;.85;1" dur="2.4s" repeatCount="indefinite"/></ellipse><g stroke="#e8c14a" stroke-width="1" fill="#fff6c8"><circle r="4"><animateMotion dur="2.4s" repeatCount="indefinite" path="M228 146 Q205 96 174 128"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.1;.7;.8;1" dur="2.4s" repeatCount="indefinite"/></circle><circle r="4"><animateMotion dur="2.4s" begin="1.2s" repeatCount="indefinite" path="M232 148 Q210 90 174 128"/><animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;.1;.7;.8;1" dur="2.4s" begin="1.2s" repeatCount="indefinite"/></circle></g></svg>`;
-/* v48: sometimes two C-5s watch together */
+/* v49: sometimes two C-5s watch together */
 const C5TV=(()=>{try{
   if(Math.random()>=.4)return C5TV1;
   const t=C5TV1,a=t.indexOf('>')+1;
@@ -989,7 +989,7 @@ function showLock(){return new Promise(res=>{
   setTimeout(()=>d.querySelector('#lkIn').focus(),100);
 })}
 
-/* ---------- v48: sign out + reset ---------- */
+/* ---------- v49: sign out + reset ---------- */
 const rmLS=ks=>ks.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
 async function signOutAll(){
   for(const n of [2,1]){try{const t=await token(n);if(t)await fetch('https://api.dropboxapi.com/2/auth/token/revoke',{method:'POST',headers:{Authorization:'Bearer '+t}})}catch(e){}}
@@ -1000,7 +1000,7 @@ async function resetAll(){
   try{(await dbp).close()}catch(e){}
   await new Promise(res=>{const q=indexedDB.deleteDatabase('fredflix');q.onsuccess=q.onerror=q.onblocked=()=>res()});
 }
-/* ---------- v48: account view ---------- */
+/* ---------- v49: account view ---------- */
 function acctMenu(n){
   const old=document.getElementById('acctMenu');if(old)old.remove();
   const nm=LS('ff_nm'+n)||'',em=LS('ff_em'+n)||'';

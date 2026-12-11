@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v44</title>
+<title>Fredflix v45</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -131,7 +131,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v44</div><div id="acctInd" style="display:flex;gap:10px;margin-left:14px;align-items:center;font-size:18px;font-weight:700;color:#fff;flex-wrap:wrap"></div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v45</div><div id="acctInd" style="display:flex;gap:10px;margin-left:14px;align-items:center;font-size:18px;font-weight:700;color:#fff;flex-wrap:wrap"></div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -147,7 +147,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v44 ===================== */
+/* ===================== Fredflix v45 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -620,7 +620,8 @@ function featured(){
   const day=Math.floor(Date.now()/864e5);return pool[day%pool.length];
 }
 function render(){if(isIPH()&&items.length){renderLib();return}renderFull()}
-function secH(l){return '<h2 style="margin:28px 4% 0;font-size:22px;color:#fff;border-left:4px solid #e50914;padding-left:10px">'+l+'</h2>'}
+function secTag(l){try{if(!(LS('ff_auth')&&LS('ff_auth2')))return '';const n=/Movies/.test(l)?2:/TV Shows/.test(l)?1:0;const e=n&&LS('ff_em'+n);return e?' <small style="font-weight:400;font-size:14px;opacity:.65">'+esc(e)+'</small>':''}catch(x){return ''}}
+function secH(l){return '<h2 style="margin:28px 4% 0;font-size:22px;color:#fff;border-left:4px solid #e50914;padding-left:10px">'+l+secTag(l)+'</h2>'}
 function libList(ent,row){const two=!!(LS('ff_auth2')&&cfg().folder2);if(!two)return ent.map(row).join('');const mv=ent.filter(e=>e.a===2),tv=ent.filter(e=>e.a!==2);return (mv.length?secH('🎬 Movies')+mv.map(row).join(''):'')+(tv.length?secH('📺 TV Shows')+tv.map(row).join(''):'')}
 function renderFull(){
   const main=$('#main');
@@ -641,7 +642,7 @@ function renderFull(){
   {const fa=LS('ff_fart')||{};for(const g in groups)for(const m of groups[g])m._fa=fa[g]||''}
   const nsort=a=>a.slice().sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true,sensitivity:'base'}));
   const two=!!(LS('ff_auth2')&&cfg().folder2);const gMov={},gTV={};for(const g in groups)for(const m of groups[g]){const T=(two&&m.acct===2)?gMov:gTV;(T[g]=T[g]||[]).push(m)}
-  const secOut=(lab,gr,offOnly)=>{const gn=Object.keys(gr).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));let s='';for(const g of gn){const L=offOnly?nsort(gr[g]).filter(m=>m.dl==='done'):nsort(gr[g]);if(L.length){if(two&&gr===gMov&&g==='Movies'&&!L.every(m=>m.season))s+='<section class="row"><div class="fbar q" style="margin:10px 4% 0">'+dlBtn(L,'Download all '+L.length,'dls')+'</div><div class="strip">'+L.map(cardHTML).join('')+'</div></section>';else s+=folderHTML(g,L)}}return s?(two?secH(lab):'')+s:''};
+  const secOut=(lab,gr,offOnly)=>{const gn=Object.keys(gr).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));let s='';for(const g of gn){const L=offOnly?nsort(gr[g]).filter(m=>m.dl==='done'):nsort(gr[g]);if(L.length){if(two&&((gr===gMov&&g==='Movies')||(gr===gTV&&g==='TV Shows'))&&!L.every(m=>m.season))s+='<section class="row"><div class="fbar q" style="margin:10px 4% 0">'+dlBtn(L,'Download all '+L.length,'dls')+'</div><div class="strip">'+L.map(cardHTML).join('')+'</div></section>';else s+=folderHTML(g,L)}}return s?(two?secH(lab):'')+s:''};
   let h=`<div id="c5b">${C5TV}</div>`+reqHTML();
   if(f){
     const fp=P[f.id];const resume=fp&&fp.t>5&&fp.t<fp.d*.95;
@@ -696,7 +697,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v44</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v45</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
@@ -717,7 +718,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v44 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v45 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -893,19 +894,19 @@ async function startManual(){
 async function paintAcct(){
   const el=document.getElementById('acctInd');if(!el)return;
   const rows=[];
-  for(const n of [1,2]){
+  for(const n of [2,1]){
     const has=!!LS(n===2?'ff_auth2':'ff_auth');
     let nm=LS('ff_nm'+n)||'';let ok=has;
-    if(has&&!nm){try{const r=await dbx('users/get_current_account',null,n);nm=(r&&r.name&&r.name.display_name)||(r&&r.email)||'';if(nm)LS('ff_nm'+n,nm)}catch(e){ok=false}}
-    if(!has)LS('ff_nm'+n,'');
-    rows.push('<span '+(has?'':'onclick="startAuth(false,'+n+')" ')+'style="cursor:'+(has?'default':'pointer')+';display:inline-flex;align-items:center;gap:8px;background:#222;border-radius:8px;padding:8px 14px"><i style="width:20px;height:20px;border-radius:4px;display:inline-block;background:'+(ok?'#1fd14f':'#666')+'"></i>'+(n===1?'TV Shows':'Movies')+': '+(has?'connected':'tap to connect')+'</span>');
+    if(has&&(!nm||!LS('ff_em'+n))){try{const r=await dbx('users/get_current_account',null,n);nm=(r&&r.name&&r.name.display_name)||(r&&r.email)||'';if(nm)LS('ff_nm'+n,nm);if(r&&r.email)LS('ff_em'+n,r.email)}catch(e){ok=false}}
+    if(!has){LS('ff_nm'+n,'');LS('ff_em'+n,'')}
+    rows.push('<span '+(has?'':'onclick="startAuth(false,'+n+')" ')+'style="cursor:'+(has?'default':'pointer')+';display:inline-flex;align-items:center;gap:8px;background:#222;border-radius:8px;padding:8px 14px"><i style="width:20px;height:20px;border-radius:4px;display:inline-block;background:'+(ok?'#1fd14f':'#666')+'"></i>'+(n===2?'1. Movies':'2. TV Shows')+': '+(has?'connected':'tap to sign in')+' <small style="font-weight:400;opacity:.8">'+(has&&LS('ff_em'+n)?LS('ff_em'+n):(n===2?'fredbox6969@gmail.com':'fredbox420@gmail.com'))+'</small>'+'</span>');
   }
   el.innerHTML=rows.join('');
 }
 paintAcct();setInterval(paintAcct,20000);
 (function(){const st=document.createElement('style');st.textContent='#main:has(#empty){padding-top:var(--navh,110px)}#c5b{padding-top:max(64px,calc(var(--navh,64px) - 14px))}';document.head.appendChild(st);const nav=document.getElementById('nav');if(!nav)return;const set=()=>document.documentElement.style.setProperty('--navh',nav.offsetHeight+'px');set();try{new ResizeObserver(set).observe(nav)}catch(e){addEventListener('resize',set)}setTimeout(set,500);setTimeout(set,2000)})();
 
-/* ---------- v44: stop, per-item speed bars, total panel ---------- */
+/* ---------- v45: stop, per-item speed bars, total panel ---------- */
 (function(){
   const st=document.createElement('style');
   st.textContent='#dlPanel{position:fixed;left:0;right:0;z-index:40;background:#111;border-bottom:1px solid #333;display:none}#dlPanel .dpi{height:8px;background:#333}#dlPanel .dpi i{display:block;height:100%;width:0;background:#e50914;transition:width .4s}#dlPanel .dpt{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 14px;font-size:15px;color:#fff}#dlPanel .dpt span{color:#ccc;flex:1;min-width:160px}#dlStopAll{background:#e50914;color:#fff;border:0;border-radius:6px;padding:7px 14px;font-weight:700;font-size:14px}.dlx{position:absolute;left:0;right:0;bottom:0;height:22px;background:#2a2a2a;z-index:3;overflow:hidden}.dlx i{position:absolute;left:0;top:0;bottom:0;width:0;background:#e50914;transition:width .4s}.dlx span{position:relative;display:block;text-align:center;font-size:12px;line-height:22px;font-weight:700;color:#fff;text-shadow:0 0 3px #000}.erow{position:relative}.erow.dlon{padding-bottom:28px}';
@@ -971,10 +972,10 @@ function showLock(){return new Promise(res=>{
   setTimeout(()=>d.querySelector('#lkIn').focus(),100);
 })}
 
-/* ---------- v44: sign out + reset ---------- */
+/* ---------- v45: sign out + reset ---------- */
 const rmLS=ks=>ks.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
 async function signOutAll(){
-  for(const n of [1,2]){try{const t=await token(n);if(t)await fetch('https://api.dropboxapi.com/2/auth/token/revoke',{method:'POST',headers:{Authorization:'Bearer '+t}})}catch(e){}}
+  for(const n of [2,1]){try{const t=await token(n);if(t)await fetch('https://api.dropboxapi.com/2/auth/token/revoke',{method:'POST',headers:{Authorization:'Bearer '+t}})}catch(e){}}
   rmLS(['ff_auth','ff_auth2','ff_nm1','ff_nm2','ff_app2','ff_acct','ff_ver','ff_manual']);
 }
 async function resetAll(){

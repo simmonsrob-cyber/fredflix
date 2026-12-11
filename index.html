@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v45</title>
+<title>Fredflix v46</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -131,7 +131,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v45</div><div id="acctInd" style="display:flex;gap:10px;margin-left:14px;align-items:center;font-size:18px;font-weight:700;color:#fff;flex-wrap:wrap"></div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v46</div><div id="acctInd" style="display:flex;gap:10px;margin-left:14px;align-items:center;font-size:18px;font-weight:700;color:#fff;flex-wrap:wrap"></div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -147,7 +147,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v45 ===================== */
+/* ===================== Fredflix v46 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -697,7 +697,7 @@ function paintSheet(full){
 /* ---------- settings ---------- */
 function openSettings(){
   const c=cfg(),connected=!!LS('ff_auth');
-  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v45</span></h2></div>
+  $('#settings').innerHTML=`<div class="dhead" style="height:90px;background:#222"><button class="x" data-act="closeSet">✕</button><h2 class="logo" style="font-size:34px">Fredflix <span style="font-size:12px;color:#888;text-shadow:none;font-family:sans-serif">v46</span></h2></div>
   <div class="pad">
   <h3>Dropbox ${connected?'<span style="color:#46d369;font-size:13px">● connected</span>':''}</h3>
   ${DROPBOX_APP_KEY?'':`<label>Dropbox app key (one-time setup)</label><input type="text" id="sKey" value="${esc(c.key)}" autocapitalize="off" autocorrect="off" placeholder="from the Dropbox App Console">`}
@@ -718,7 +718,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v45 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v46 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -899,14 +899,14 @@ async function paintAcct(){
     let nm=LS('ff_nm'+n)||'';let ok=has;
     if(has&&(!nm||!LS('ff_em'+n))){try{const r=await dbx('users/get_current_account',null,n);nm=(r&&r.name&&r.name.display_name)||(r&&r.email)||'';if(nm)LS('ff_nm'+n,nm);if(r&&r.email)LS('ff_em'+n,r.email)}catch(e){ok=false}}
     if(!has){LS('ff_nm'+n,'');LS('ff_em'+n,'')}
-    rows.push('<span '+(has?'':'onclick="startAuth(false,'+n+')" ')+'style="cursor:'+(has?'default':'pointer')+';display:inline-flex;align-items:center;gap:8px;background:#222;border-radius:8px;padding:8px 14px"><i style="width:20px;height:20px;border-radius:4px;display:inline-block;background:'+(ok?'#1fd14f':'#666')+'"></i>'+(n===2?'1. Movies':'2. TV Shows')+': '+(has?'connected':'tap to sign in')+' <small style="font-weight:400;opacity:.8">'+(has&&LS('ff_em'+n)?LS('ff_em'+n):(n===2?'fredbox6969@gmail.com':'fredbox420@gmail.com'))+'</small>'+'</span>');
+    rows.push('<span '+(has?'onclick="acctMenu('+n+')" ':'onclick="startAuth(false,'+n+')" ')+'style="cursor:pointer+';display:inline-flex;align-items:center;gap:8px;background:#222;border-radius:8px;padding:8px 14px"><i style="width:20px;height:20px;border-radius:4px;display:inline-block;background:'+(ok?'#1fd14f':'#666')+'"></i>'+(n===2?'1. Movies':'2. TV Shows')+': '+(has?'connected':'tap to sign in')+' <small style="font-weight:400;opacity:.8">'+(has&&LS('ff_em'+n)?LS('ff_em'+n):(n===2?'fredbox6969@gmail.com':'fredbox420@gmail.com'))+'</small>'+'</span>');
   }
   el.innerHTML=rows.join('');
 }
 paintAcct();setInterval(paintAcct,20000);
 (function(){const st=document.createElement('style');st.textContent='#main:has(#empty){padding-top:var(--navh,110px)}#c5b{padding-top:max(64px,calc(var(--navh,64px) - 14px))}';document.head.appendChild(st);const nav=document.getElementById('nav');if(!nav)return;const set=()=>document.documentElement.style.setProperty('--navh',nav.offsetHeight+'px');set();try{new ResizeObserver(set).observe(nav)}catch(e){addEventListener('resize',set)}setTimeout(set,500);setTimeout(set,2000)})();
 
-/* ---------- v45: stop, per-item speed bars, total panel ---------- */
+/* ---------- v46: stop, per-item speed bars, total panel ---------- */
 (function(){
   const st=document.createElement('style');
   st.textContent='#dlPanel{position:fixed;left:0;right:0;z-index:40;background:#111;border-bottom:1px solid #333;display:none}#dlPanel .dpi{height:8px;background:#333}#dlPanel .dpi i{display:block;height:100%;width:0;background:#e50914;transition:width .4s}#dlPanel .dpt{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 14px;font-size:15px;color:#fff}#dlPanel .dpt span{color:#ccc;flex:1;min-width:160px}#dlStopAll{background:#e50914;color:#fff;border:0;border-radius:6px;padding:7px 14px;font-weight:700;font-size:14px}.dlx{position:absolute;left:0;right:0;bottom:0;height:22px;background:#2a2a2a;z-index:3;overflow:hidden}.dlx i{position:absolute;left:0;top:0;bottom:0;width:0;background:#e50914;transition:width .4s}.dlx span{position:relative;display:block;text-align:center;font-size:12px;line-height:22px;font-weight:700;color:#fff;text-shadow:0 0 3px #000}.erow{position:relative}.erow.dlon{padding-bottom:28px}';
@@ -972,7 +972,7 @@ function showLock(){return new Promise(res=>{
   setTimeout(()=>d.querySelector('#lkIn').focus(),100);
 })}
 
-/* ---------- v45: sign out + reset ---------- */
+/* ---------- v46: sign out + reset ---------- */
 const rmLS=ks=>ks.forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
 async function signOutAll(){
   for(const n of [2,1]){try{const t=await token(n);if(t)await fetch('https://api.dropboxapi.com/2/auth/token/revoke',{method:'POST',headers:{Authorization:'Bearer '+t}})}catch(e){}}
@@ -982,6 +982,28 @@ async function resetAll(){
   rmLS(['ff_folder','ff_folder2','ff_last','ff_open']);
   try{(await dbp).close()}catch(e){}
   await new Promise(res=>{const q=indexedDB.deleteDatabase('fredflix');q.onsuccess=q.onerror=q.onblocked=()=>res()});
+}
+/* ---------- v46: account view ---------- */
+function acctMenu(n){
+  const old=document.getElementById('acctMenu');if(old)old.remove();
+  const nm=LS('ff_nm'+n)||'',em=LS('ff_em'+n)||'';
+  const fo=n===2?LS('ff_folder2'):LS('ff_folder');
+  const lab=n===2?'1. Movies':'2. TV Shows';
+  const cnt=(items||[]).filter(m=>n===2?m.acct===2:m.acct!==2);
+  const dn=cnt.filter(m=>m.dl==='done').length;
+  const d=document.createElement('div');d.id='acctMenu';
+  d.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px';
+  d.innerHTML='<div style="background:#1b1b1b;border-radius:14px;max-width:420px;width:100%;padding:22px;color:#fff"><div style="font-size:22px;font-weight:700;margin-bottom:12px">'+lab+'</div><div style="opacity:.85;line-height:1.7"><b>Name:</b> '+esc(nm||'-')+'<br><b>Email:</b> '+esc(em||'-')+'<br><b>Folder:</b> '+esc(typeof fo==='string'?fo:((fo&&(fo.path||fo.name))||'-'))+'<br><b>Videos:</b> '+cnt.length+' ('+dn+' downloaded)</div><div style="display:flex;gap:10px;margin-top:18px"><button id="amDel" style="flex:1;padding:12px;border:0;border-radius:8px;background:#e50914;color:#fff;font-size:16px;font-weight:700">Disconnect account</button><button id="amX" style="flex:1;padding:12px;border:0;border-radius:8px;background:#333;color:#fff;font-size:16px">Close</button></div><div style="font-size:12px;opacity:.6;margin-top:10px">Disconnecting signs this device out of that Dropbox and removes its list of videos. Downloads already saved on this device stay until you delete them in Settings.</div></div>';
+  document.body.appendChild(d);
+  d.querySelector('#amX').onclick=()=>d.remove();
+  d.onclick=e=>{if(e.target===d)d.remove()};
+  d.querySelector('#amDel').onclick=async()=>{
+    if(!confirm('Disconnect '+(em||lab)+'?'))return;
+    try{const t=await token(n);if(t)await fetch('https://api.dropboxapi.com/2/auth/token/revoke',{method:'POST',headers:{Authorization:'Bearer '+t}})}catch(e){}
+    for(const m of cnt){if(m.dl!=='done'){try{await metaDel(m.id)}catch(e){}}}
+    rmLS(n===2?['ff_auth2','ff_folder2','ff_nm2','ff_em2','ff_app2']:['ff_auth','ff_folder','ff_nm1','ff_em1']);
+    location.reload();
+  };
 }
 /* ---------- boot ---------- */
 (async()=>{

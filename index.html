@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v97</title>
+<title>Fredflix v98</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -229,7 +229,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v97 ===================== */
+/* ===================== Fredflix v98 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -862,7 +862,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v97 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v98 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -1080,6 +1080,7 @@ paintAcct();setInterval(paintAcct,20000);
   const st=document.createElement('style');
   st.textContent='#dlPanel{position:fixed;left:0;right:0;z-index:40;background:#111;border-bottom:1px solid #333;display:none}#dlPanel .dpi{height:8px;background:#333}#dlPanel .dpi i{display:block;height:100%;width:0;background:#e50914;transition:width .4s}#dlPanel .dpt{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:8px 14px;font-size:15px;color:#fff}#dlPanel .dpt span{color:#ccc;flex:1;min-width:160px}#dlStopAll{background:#e50914;color:#fff;border:0;border-radius:6px;padding:7px 14px;font-weight:700;font-size:14px}.dlx{position:absolute;left:0;right:0;bottom:0;height:22px;background:#2a2a2a;z-index:3;overflow:hidden}.dlx i{position:absolute;left:0;top:0;bottom:0;width:0;background:#e50914;transition:width .4s}.dlx span{position:relative;display:block;text-align:center;font-size:12px;line-height:22px;font-weight:700;color:#fff;text-shadow:0 0 3px #000}.erow{position:relative}.erow.dlon{padding-bottom:28px}';
   document.head.appendChild(st);
+  const st2=document.createElement('style');st2.textContent='#dlPanel .dpt,#dlPanel .dpi{cursor:pointer}#dlPanel .dpt b:after{content:" \\25BE";color:#aaa}#dlPanel.x .dpt b:after{content:" \\25B4"}#dpL{display:none;max-height:55vh;overflow-y:auto;-webkit-overflow-scrolling:touch;border-top:1px solid #2a2a2a;background:#0c0c0c}#dlPanel.x #dpL{display:block}#dpL .dpr{padding:9px 14px;border-bottom:1px solid #1c1c1c;font-size:14px;color:#ddd}#dpL .dpr .l1{display:flex;gap:10px;justify-content:space-between}#dpL .dpr .dn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}#dpL .dpr .de{color:#9a9a9a;white-space:nowrap;font-size:13px}#dpL .dpr.on .dn{font-weight:700;color:#fff}#dpL .dpr .mb{height:5px;background:#2a2a2a;border-radius:3px;margin-top:6px;overflow:hidden}#dpL .dpr .mb i{display:block;height:100%;background:#e50914}#dpL .dh{padding:8px 14px 4px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#888}';document.head.appendChild(st2);
   const dlSpd={};
   const fmtB=n=>{n=Math.max(0,n||0);return n>=1e9?(n/1e9).toFixed(2)+' GB':n>=1e6?(n/1e6).toFixed(1)+' MB':Math.round(n/1e3)+' KB'};
   const fmtT=s=>{if(!isFinite(s)||s<0)return '--';s=Math.round(s);const h=Math.floor(s/3600),mi=Math.floor(s%3600/60),x=s%60;return h?h+'h '+mi+'m':mi?mi+'m '+x+'s':x+'s'};
@@ -1098,7 +1099,8 @@ paintAcct();setInterval(paintAcct,20000);
     const ids=Object.keys(active),qids=queue.slice(),infl=ids.concat(qids);
     let p=document.getElementById('dlPanel');
     if(!infl.length){if(p)p.style.display='none';return}
-    if(!p){p=document.createElement('div');p.id='dlPanel';p.innerHTML='<div class="dpi"><i></i></div><div class="dpt"><b id="dpA"></b><span id="dpB"></span><button id="dlStopAll">✕ Stop all</button></div>';document.body.appendChild(p)}
+    if(!p){p=document.createElement('div');p.id='dlPanel';p.innerHTML='<div class="dpi"><i></i></div><div class="dpt"><b id="dpA"></b><span id="dpB"></span><button id="dlStopAll">✕ Stop all</button></div><div id="dpL"></div>';document.body.appendChild(p)}
+    p.classList.toggle('x',!!window.__dpx);
     let tot=0,got=0,v=0;
     for(const id of infl){const m=items.find(x=>x.id===id);if(!m)continue;tot+=m.size||0;got+=active[id]?active[id].bytes:(m.bytes||0);if(active[id])v+=spdOf(id)}
     const left=Math.max(0,tot-got);
@@ -1106,10 +1108,22 @@ paintAcct();setInterval(paintAcct,20000);
     p.querySelector('.dpi i').style.width=(tot?Math.min(100,got/tot*100):0)+'%';
     document.getElementById('dpA').textContent='⬇ '+ids.length+' downloading'+(qids.length?' · '+qids.length+' queued':'');
     document.getElementById('dpB').textContent=(v>0?fmtB(v)+'/s':'…')+' · '+(v>0?fmtT(left/v)+' left':'calculating')+' · '+fmtB(left)+' left of '+fmtB(tot);
+    if(window.__dpx){
+      const L=document.getElementById('dpL');let h='',cum=0;const esc2=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      if(ids.length)h+='<div class="dh">Downloading now</div>';
+      for(const id of ids){const m=items.find(x=>x.id===id);if(!m)continue;const a=active[id];const pc=m.size?Math.min(100,a.bytes/m.size*100):0;const sp=spdOf(id);const rem=Math.max(0,(m.size||0)-a.bytes);cum+=rem;
+        h+='<div class="dpr on"><div class="l1"><span class="dn">'+esc2(dispT(m))+'</span><span class="de">'+Math.round(pc)+'% · '+(sp>0?fmtB(sp)+'/s · '+fmtT(rem/sp)+' left':'starting…')+'</span></div><div class="mb"><i style="width:'+pc+'%"></i></div></div>'}
+      if(qids.length)h+='<div class="dh">Up next ('+qids.length+')</div>';
+      let n=0;for(const id of qids){const m=items.find(x=>x.id===id);if(!m)continue;n++;const rem=Math.max(0,(m.size||0)-(m.bytes||0));cum+=rem;
+        h+='<div class="dpr"><div class="l1"><span class="dn">'+n+'. '+esc2(dispT(m))+'</span><span class="de">'+fmtB(rem)+' · '+(v>0?'done in ~'+fmtT(cum/v):'--')+'</span></div></div>'}
+      if(L.dataset.h!==h){L.dataset.h=h;L.innerHTML=h}
+    }
   }
   document.addEventListener('click',e=>{
     const sa=e.target.closest&&e.target.closest('#dlStopAll');
     if(sa){e.stopPropagation();e.preventDefault();for(const id of queue.slice())pauseDl(id);for(const id of Object.keys(active))pauseDl(id);toast('Downloads stopped');return}
+    const tg=e.target.closest&&e.target.closest('#dlPanel .dpt,#dlPanel .dpi');
+    if(tg){e.stopPropagation();e.preventDefault();window.__dpx=!window.__dpx;try{dlTick()}catch(x){}return}
     const pill=e.target.closest&&e.target.closest('[data-pbf]');
     if(pill){const id=pill.dataset.pbf;if(Date.now()-((window.__st||{})[id]||0)<1500){e.stopPropagation();e.preventDefault();return}if(active[id]||queue.includes(id)){e.stopPropagation();e.preventDefault();pauseDl(id);toast('Stopped')}}
   },true);

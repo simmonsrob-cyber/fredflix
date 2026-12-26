@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v93</title>
+<title>Fredflix v94</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -214,7 +214,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v93</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v94</div><div id="acctInd"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">Request IMDb artwork</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni">☰</span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni">⟳</span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button><div id="navRq"></div>
 </nav>
 <main id="main"></main>
@@ -229,7 +229,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v93 ===================== */
+/* ===================== Fredflix v94 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -256,10 +256,11 @@ const idb=(store,mode,fn,n=0)=>getDB().then(d=>new Promise((res,rej)=>{
   if(n<4&&/closing|closed|InvalidState|connection/i.test(String(e&&((e.name||'')+' '+(e.message||''))))){dbp=null;return new Promise(r=>setTimeout(r,200*(n+1))).then(()=>idb(store,mode,fn,n+1))}throw e});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')dbp=null});
 const metaAll=()=>idb('meta','readonly',s=>s.getAll());
-const metaPut=m=>idb('meta','readwrite',s=>s.put(m));
+const metaPut=async m=>{const put=()=>idb('meta','readwrite',s=>s.put(m));try{await put()}catch(e){if(/Blob|File/i.test(String((e&&e.message)||e))){await freshBlobs(m);try{await put()}catch(e2){m.posterBlob=null;m.backBlob=null;await put()}}else throw e}};
 const metaDel=id=>idb('meta','readwrite',s=>s.delete(id));
 const chunkPut=(id,i,b)=>idb('chunks','readwrite',s=>s.put(b,[id,i]));
 const chunksGet=id=>idb('chunks','readonly',s=>s.getAll(IDBKeyRange.bound([id,0],[id,1e9])));
+const chunksRead=async(id,n)=>{const out=[];for(let i=0;i<n;i+=25){const hi=Math.min(n-1,i+24);let part;try{part=await idb('chunks','readonly',s=>s.getAll(IDBKeyRange.bound([id,i],[id,hi]),hi-i+1))}catch(e){part=[];for(let j=i;j<=hi;j++){let one;try{one=await idb('chunks','readonly',s=>s.get([id,j]))}catch(e2){throw new Error('Saved piece '+(j+1)+' of '+n+' cannot be read. Delete this download and download it again.')}part.push(one)}}if(part.length!==hi-i+1||part.some(p=>p==null))throw new Error('Saved pieces are missing near '+(i+1)+' of '+n+'. Delete this download and download it again.');for(const p of part)out.push(p instanceof Blob?p:new Blob([p]))}return out};
 const chunksDel=id=>idb('chunks','readwrite',s=>s.delete(IDBKeyRange.bound([id,0],[id,1e9])));
 
 /* ---------- state ---------- */
@@ -858,7 +859,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v93 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v94 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -875,7 +876,7 @@ async function play0(id){
     let src;
     if(m.dl==='done'){
       toast('Loading…',1500);
-      const parts=await chunksGet(id);
+      const parts=await chunksRead(id,m.chunks||0);
       curUrl=URL.createObjectURL(new Blob(parts,{type:MIME[m.ext]||'video/mp4'}));src=curUrl;
     }else{
       if(!navigator.onLine){toast('You\'re offline — download it first to watch offline');return}

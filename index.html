@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v105</title>
+<title>Fredflix v106</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -197,6 +197,16 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 .cwt b{display:block;font-size:20px;line-height:1.15}.cwt span{display:block;font-size:14px;opacity:.85;margin-top:2px}.cwt em{display:block;font-style:normal;font-size:12px;color:#ddd;margin-top:5px}
 .cwb{position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffffff40}.cwb i{display:block;height:100%;background:#e50914}
 .cw{margin-top:6px;flex:0 1 auto;min-width:0}
+.cwRow{display:flex;gap:8px;align-items:flex-start}.cwRow>.cw{flex:1 1 55%;min-width:0}.cwRow>.nr{flex:1 1 40%;min-width:0;margin-top:6px}
+@media (max-width:900px){.cwRow{flex-direction:column;gap:0}.cwRow>.cw,.cwRow>.nr{flex:none;width:100%}}
+.nrS{display:flex;gap:12px;overflow-x:auto;padding:10px 4% 20px;-webkit-overflow-scrolling:touch}
+.nrc{flex:0 0 auto;width:112px;cursor:pointer;position:relative;transition:transform .15s ease}
+.nrc .pp{position:relative;width:112px;height:168px;border-radius:8px;background:#222 center/cover;box-shadow:0 6px 16px #000b}
+.nrc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.25;margin-top:6px}
+.nrc small{display:block;color:#999;font-size:11px;margin-top:2px}
+.nrc .have{position:absolute;left:5px;bottom:5px;background:#1e8e3e;color:#fff;font-size:10px;font-weight:700;border-radius:9px;padding:2px 7px}
+.nrh{padding:14px 4%;color:#aaa;font-size:14px;line-height:1.5}.nrh .btn{margin-top:8px}
+@media (hover:hover){.nrc:hover{transform:scale(1.06)}}
 .cwWrap{display:flex;align-items:flex-start;justify-content:flex-start;gap:18px;padding-right:4%}.cwWrap>#navRq:first-child{margin-left:4%}.rql{display:none;position:absolute;top:calc(100% + 6px);right:0;width:min(360px,90vw);max-height:60vh;overflow:auto;background:#181818;border:1px solid #333;border-radius:12px;padding:4px 12px;z-index:90;box-shadow:0 10px 30px #000c}#rq.open .rql{display:block}#navRq #rq .tx b{font-size:14px}#navRq #rq .li{padding:8px 0}
 #navRq{flex:0 1 470px;min-width:min(390px,100%);max-width:520px;align-self:center;margin:0 0 0 6px}#navRq .rql{display:none;position:absolute;top:100%;right:0;width:min(360px,90vw);max-height:60vh;overflow:auto;background:#181818;border:1px solid #333;border-radius:12px;padding:4px 12px;z-index:90;box-shadow:0 10px 30px #000c}#navRq #rq.open .rql,#navRq #rq.hv .rql{display:block}#navRq #rq .none{margin:8px 0 2px;font-size:13px;color:#999}#navRq #rq .f input{font-size:13px;padding:8px 10px;min-width:210px}
 #cwSide{flex:0 0 clamp(170px,26vw,250px);display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:44px}
@@ -217,7 +227,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v105</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v106</div><div id="acctInd"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">Request IMDb artwork</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni"><svg viewBox="0 0 24 24" width="38" height="38"><g fill="#fff"><rect x="2" y="4" width="20" height="3.4" rx="1.7"/><rect x="2" y="10.3" width="20" height="3.4" rx="1.7"/><rect x="2" y="16.6" width="20" height="3.4" rx="1.7"/></g></svg></span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni"><svg viewBox="0 0 24 24" width="38" height="38"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 3.2v5.3h-5.3"/></g></svg></span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button><div id="navRq"></div>
 </nav>
 <main id="main"></main>
@@ -232,7 +242,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v105 ===================== */
+/* ===================== Fredflix v106 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -753,6 +763,41 @@ function downRowHTML(title,down,groups){
   return out?`<section class="row" id="dlsec"><h2 class="sech dl">${esc(title)}<small>${down.length} on this device · plays without internet</small></h2><div class="strip">${out}</div></section>`:'';
 }
 function tLeft(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?h+'h '+m+'m':(m||1)+' min'}
+const nrN=s=>String(s||'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9]+/g,'');
+function nrHave(t){const n=nrN(t);return items.find(m=>!m.missing&&[m.meta&&m.meta.title,m.title,m.show].some(x=>x&&nrN(x)===n))}
+function nrFmt(d){try{return new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}catch(e){return d||''}}
+function nrTiles(list){return list.map(x=>{const h=nrHave(x.t);return '<div class="nrc" data-t="'+esc(x.t)+'"><div class="pp" style="background-image:url(\''+TI+'w185'+x.p+'\')">'+(h?'<span class="have">'+(h.dl==='done'?'✓ Have it':'☁ In library')+'</span>':'')+'</div><b>'+esc(x.t)+'</b><small>'+(x.k==='t'?'TV · ':'Movie · ')+esc(nrFmt(x.d))+'</small></div>'}).join('')}
+function nrHTML(){
+  const k=tmdbKey();const c=LS('ff_newrel');let body;
+  if(!k)body='<div class="nrh">Add a free TMDB key in Settings to see recently released movies and TV shows.<br><button class="btn r" data-act="openSet">Open Settings</button></div>';
+  else if(c&&c.list&&c.list.length)body='<div class="nrS" id="nrS">'+nrTiles(c.list)+'</div>';
+  else body='<div class="nrS" id="nrS"><div class="nrh">'+(c&&c.err?'Could not load new releases ('+esc(c.err)+')':'Loading new releases…')+'</div></div>';
+  return '<section class="row nr"><h2 class="sech">🎬 New &amp; Popular<small>recent US releases · movies &amp; TV · tap to request</small></h2>'+body+'</section>';
+}
+let __nrBusy=false;
+async function nrLoad(force){
+  const k=tmdbKey();if(!k||__nrBusy||!navigator.onLine)return;
+  const kk=k.slice(0,8);const c=LS('ff_newrel');
+  if(!force&&c&&c.k===kk&&Date.now()-c.ts<((c.list&&c.list.length)?6*3600e3:10*60e3))return;
+  __nrBusy=true;
+  try{
+    const d=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+    const [jm,jt]=await Promise.all([
+      tm('discover/movie',{region:'US',with_release_type:'4|5|3','sort_by':'popularity.desc','release_date.gte':d(75),'release_date.lte':d(0),include_adult:'false','vote_count.gte':'15',page:1}),
+      tm('discover/tv',{watch_region:'US',with_watch_monetization_types:'flatrate|rent|buy|ads|free',sort_by:'popularity.desc','first_air_date.gte':d(90),'first_air_date.lte':d(0),include_adult:'false','vote_count.gte':'5',page:1}).catch(()=>({results:[]}))
+    ]);
+    const mv=(jm.results||[]).filter(x=>x.poster_path).map(x=>({id:x.id,t:x.title,d:x.release_date,p:x.poster_path,k:'m',pop:x.popularity||0}));
+    const tv=(jt.results||[]).filter(x=>x.poster_path).map(x=>({id:x.id,t:x.name,d:x.first_air_date,p:x.poster_path,k:'t',pop:x.popularity||0}));
+    const list=mv.slice(0,14).concat(tv.slice(0,14)).sort((a,b)=>b.pop-a.pop).slice(0,24).map(x=>({id:x.id,t:x.t,d:x.d,p:x.p,k:x.k}));
+    LS('ff_newrel',{k:kk,ts:Date.now(),list});
+    const el=document.getElementById('nrS');if(el)el.innerHTML=list.length?nrTiles(list):'<div class="nrh">No new releases found.</div>';
+  }catch(e){
+    LS('ff_newrel',{k:kk,ts:Date.now(),list:(c&&c.list)||[],err:String(e.message||e)});
+    const el=document.getElementById('nrS');if(el&&!(c&&c.list&&c.list.length))el.innerHTML='<div class="nrh">Could not load new releases ('+esc(e.message||e)+')</div>';
+  }finally{__nrBusy=false}
+}
+document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.nrc');if(!c)return;const t=c.dataset.t;const h=nrHave(t);if(h){openDetail(h.id);return}
+  if(confirm('Request "'+t+'"? This sends a request text.')){const el=$('#rqIn');if(el)el.value=t;rqDraft=t;reqAdd()}});
 function contHero(list,P){if(!list.length)return '';
   return '<section class="row cw"><h2 class="sech">▶ Continue Watching<small>pick up where you left off</small></h2><div class="cwS">'+list.slice(0,10).map(m=>{const p=P[m.id],pc=Math.max(1,Math.min(99,Math.round(p.t/p.d*100)));const img=bUrl(m)||(m.meta&&m.meta.eu)||pUrl(m);
     const sub=m.season?epLabel(m):'';const ttl=m.show||dispT(m);
@@ -793,7 +838,7 @@ function renderFull(){
   const nsort=a=>a.slice().sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true,sensitivity:'base'}));
   const two=!!(LS('ff_auth2')&&cfg().folder2);const gMov={},gTV={};for(const g in groups)for(const m of groups[g]){const T=(two&&m.acct===2)?gMov:gTV;(T[g]=T[g]||[]).push(m)}
   const secOut=(lab,gr,offOnly)=>{const gn=Object.keys(gr).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));let s='';for(const g of gn){const L=offOnly?nsort(gr[g]).filter(m=>m.dl==='done'):nsort(gr[g]);if(L.length){if(two&&((gr===gMov&&g==='Movies')||(gr===gTV&&g==='TV Shows'))&&!L.every(m=>m.season))s+='<section class="row"><div class="fbar q" style="margin:10px 4% 0">'+dlBtn(L,'Download all '+L.length,'dls')+'</div><div class="strip">'+L.map(cardHTML).join('')+'</div></section>';else s+=folderHTML(g,L)}}return s?(two?secH(lab):'')+s:''};
-  let h=contHero(cont,P);
+  let h='<div class="cwRow">'+contHero(cont,P)+nrHTML()+'</div>';
   {const nu=items.filter(m=>m.up&&!m.missing&&Date.parse(m.up)>SEEN_PREV).sort((a,b)=>b.up.localeCompare(a.up));
    if(nu.length)h+=`<section class="row hot"><h2>🔥 NEW ITEMS 🔥 <span class="hotb">HOT</span></h2><div class="strip">${nu.map(cardHTML).join('')}</div></section>`}
   const off=!!LS('ff_off');const todo=items.filter(m=>m.dl!=='done'&&!m.missing);const pctAll=items.length?Math.round(down.length/items.length*100):0;
@@ -805,7 +850,7 @@ function renderFull(){
   h+=downRowHTML('📱 Downloaded / Offline',down,groups);}
   const last=LS('ff_last');
   h+=`<p style="text-align:center;color:#666;font-size:12px;margin-top:26px">${items.length} movies • ${down.length} on this device${last?' • synced '+new Date(last).toLocaleString():''}</p>`;
-  try{undockTop()}catch(e){}main.innerHTML=h;try{paintTop()}catch(e){}
+  try{undockTop()}catch(e){}main.innerHTML=h;try{paintTop()}catch(e){}try{nrLoad()}catch(e){}
 }
 function paint(light){
   if(!light)render();
@@ -870,7 +915,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v105 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v106 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -1014,7 +1059,7 @@ document.addEventListener('click',async e=>{
     else if(a==='contpart'){const ids=ordIds(items.filter(m=>m.dl==='partial'&&!m.missing&&!active[m.id]&&!queue.includes(m.id)).map(m=>m.id));ids.forEach(enqueue);render();toast('Continuing '+ids.length+' partial download'+(ids.length===1?'':'s')+' — keep the screen on',4000)}
     else if(a==='remove')removeDl(id);
     else if(a==='share')shareDl(id,ac);
-    else if(a==='closeSet'){saveCfg();$('#ovSet').classList.remove('on')}
+    else if(a==='closeSet'){saveCfg();$('#ovSet').classList.remove('on');try{render()}catch(x){}}
     else if(a==='openSet')openSettings();
     else if(a==='sync')sync();
     else if(a==='pickFolder'){pickAcct=1;saveCfg();openPicker()}

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v81</title>
+<title>Fredflix v82</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -214,7 +214,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v81</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v82</div><div id="acctInd"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">Request IMDb artwork</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni">☰</span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni">⟳</span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button><div id="navRq"></div>
 </nav>
 <main id="main"></main>
@@ -229,7 +229,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v81 ===================== */
+/* ===================== Fredflix v82 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -565,9 +565,9 @@ async function pump(){
       await lockScreen();
       for(let tries=0;;tries++){
         const m=cur();if(!m)break;
-        await runDownload(m);
-        const n=cur();
-        if(!n||n.dl==='done'||!interrupted.has(id)||cancelRetry.has(id)||tries>=9)break;
+        const b0=m.bytes||0;await runDownload(m);
+        const n=cur();if(n&&(n.bytes||0)>b0)tries=0;
+        if(!n||n.dl==='done'||!interrupted.has(id)||cancelRetry.has(id)||tries>=30)break;
         interrupted.delete(id);retrying.add(id);paint();
         if(!navigator.onLine)await new Promise(r=>window.addEventListener('online',r,{once:true}));
         else await new Promise(r=>setTimeout(r,Math.min(2000*(tries+1),15000)));
@@ -585,6 +585,7 @@ function whyStop(e,since){const msg=String((e&&e.message)||e||'');
   if(!navigator.onLine)return 'No internet connection (Wi-Fi or cell dropped).';
   let m2=msg.match(/Dropbox (\d{3})/);
   if(m2){const c=m2[1];if(c==='429')return 'Dropbox is rate limiting (429). It will retry.';if(c==='401')return 'Dropbox sign-in expired (401). Tap the account badge and sign in again.';if(c==='403'||c==='409')return 'Dropbox cannot open this file ('+c+'). It may have been moved or deleted.';if(c[0]==='5')return 'Dropbox server error ('+c+'). It will retry.';return 'Dropbox error '+c+'.'}
+  if(/stalled/i.test(msg))return 'Connection stalled (very slow or weak signal). Retrying automatically.';
   if(/incomplete/i.test(msg))return 'Connection ended early; the file was cut short.';
   if(/Failed to fetch|Load failed|NetworkError|network/i.test(msg))return 'Network dropped mid-download (weak signal or Wi-Fi change).';
   if(/closing|IDBDatabase/i.test(msg))return 'iPad closed the app storage while it was in the background. Keep Fredflix open on screen.';
@@ -600,23 +601,33 @@ async function runDownload(m){
     let have=m.bytes||0,idx=m.chunks||0;
     const headers={Authorization:'Bearer '+t,'Dropbox-API-Arg':JSON.stringify({path:m.id})};
     const url='https://content.dropboxapi.com/2/files/download';
-    let res;
-    if(have>0){
-      try{res=await fetch(url,{method:'POST',headers:{...headers,Range:'bytes='+have+'-'},signal:ctl.signal})}
-      catch(e){if(e.name==='AbortError')throw e;res=null}
-      if(!res||res.status!==206){await chunksDel(m.id);have=0;idx=0;m.bytes=0;m.chunks=0;res=null}
-    }
-    if(!res)res=await fetch(url,{method:'POST',headers,signal:ctl.signal});
-    if(!res.ok)throw new Error('Dropbox '+res.status+' '+(await res.text()).slice(0,100));
-    const rd=res.body.getReader();let buf=[],bl=0;
-    const flush=async()=>{if(!bl)return;const b=new Blob(buf);buf=[];bl=0;
-      await chunkPut(m.id,idx++,b);have+=b.size;m.bytes=have;m.chunks=idx;m.dl='partial';await metaPut(m)};
+    let res;const RNG=4<<20;let stalled=false;
     for(;;){
-      const {done,value}=await rd.read();if(done)break;
-      buf.push(value);bl+=value.length;active[m.id].bytes=have+bl;ui();
-      if(bl>=CHUNK)await flush();
+      if(m.size&&have>=m.size)break;
+      const rng=m.size?'bytes='+have+'-'+(Math.min(have+RNG,m.size)-1):'bytes='+have+'-';
+      const c2=new AbortController();const fwd=()=>c2.abort();ctl.signal.addEventListener('abort',fwd);
+      let wd=null;const arm=()=>{clearTimeout(wd);wd=setTimeout(()=>{stalled=true;c2.abort()},25000)};
+      let whole=false;
+      try{
+        arm();
+        res=await fetch(url,{method:'POST',headers:{...headers,Range:rng},signal:c2.signal});
+        if(res.status===200&&have>0){try{if(res.body)res.body.cancel()}catch(e){}await chunksDel(m.id);have=0;idx=0;m.bytes=0;m.chunks=0;continue}
+        if(!res.ok)throw new Error('Dropbox '+res.status+' '+(await res.text()).slice(0,100));
+        whole=res.status===200;
+        const rd=res.body.getReader();let buf=[],bl=0;
+        const flush=async()=>{if(!bl)return;const b=new Blob(buf);buf=[];bl=0;
+          await chunkPut(m.id,idx++,b);have+=b.size;m.bytes=have;m.chunks=idx;m.dl='partial';await metaPut(m)};
+        try{
+          for(;;){arm();const {done,value}=await rd.read();if(done)break;
+            buf.push(value);bl+=value.length;active[m.id].bytes=have+bl;ui();
+            if(bl>=CHUNK)await flush();
+          }
+        }catch(e2){try{await flush()}catch(x){}throw e2}
+        await flush();
+      }catch(e3){if(stalled&&!ctl.signal.aborted)throw new Error('Network stalled: no data for 25 seconds');throw e3}
+      finally{clearTimeout(wd);ctl.signal.removeEventListener('abort',fwd)}
+      if(whole)break;
     }
-    await flush();
     if(m.bytes<m.size)throw new Error('Download incomplete');
     m.dl='done';m.err=null;await metaPut(m);toast('Downloaded: '+m.title);
   }catch(e){
@@ -842,7 +853,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v81 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v82 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});

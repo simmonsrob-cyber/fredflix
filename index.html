@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v98</title>
+<title>Fredflix v99</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -125,7 +125,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 .card .ce{display:block;margin-top:4px;font-size:12px;font-weight:700;line-height:1.15;text-shadow:0 1px 4px #000}.card.hasp .ce{position:absolute;left:0;right:0;bottom:0;margin:0;background:#000c;padding:4px 6px}
 .eplist{padding:6px 4% 10px}
 .erow{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #262626;cursor:pointer}
-.erow .eth{flex:0 0 auto;width:92px;height:52px;border-radius:4px;background-size:cover;background-position:center}
+.erow .eplay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:30px;height:30px;border-radius:50%;background:#000a;border:2px solid #fff;color:#fff;display:grid;place-items:center;font-size:13px;padding-left:2px;pointer-events:none}.eth{position:relative;flex:0 0 auto;width:92px;height:52px;border-radius:4px;background-size:cover;background-position:center}
 .erow .etx{flex:1;min-width:0}.erow .etx b{display:block;font-size:14px;line-height:1.2}.erow .etx span{display:block;font-size:11px;color:#888;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .erow .eb{font-size:11px;font-weight:700;padding:3px 7px;border-radius:10px;background:#333;white-space:nowrap}.erow .eb.on{background:#1e8e3e}
 .card.hasp .ct,.card.hasp .cy,.card.hasp::before{display:none}
@@ -229,7 +229,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v98 ===================== */
+/* ===================== Fredflix v99 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -675,7 +675,7 @@ function epRowHTML(m){
   const a=active[m.id];const bytes=a?a.bytes:(m.bytes||0);const pc=m.size?Math.round(Math.min(100,bytes/m.size*100)):0;
   const bs=m.dl==='done'?'✓ Offline':a?'⬇ '+pc+'%':queue.includes(m.id)?'⏳ Queued':m.dl==='partial'?'⏸ Partial':'☁';
   const img=(m.meta&&m.meta.eu)||pUrl(m);
-  return `<div class="erow" data-id="${esc(m.id)}"><div class="eth" style="background:${img?`#000 url('${img}') center/cover`:grad(m.show||m.title)}"></div><div class="etx"><b>${esc(epLabel(m)||dispT(m))}</b><span>${esc(m.name)}</span>${m.dl==='done'?'<i class="inf2" data-info="'+esc(m.id)+'">ⓘ</i>':''}${(m.dl!=='done'&&m.err&&!a&&!queue.includes(m.id))?whyHTML(m):''}</div>${m.dl!=='done'?((a||queue.includes(m.id))?`<span class="edl fill" data-pbf="${esc(m.id)}" style="--p:${pc}%">${a?'⬇ '+pc+'%':'⏳ Queued'}</span>`:`<span class="edl" data-act="dl" data-id="${esc(m.id)}">⬇ Download</span>`):''}<div class="pb${m.dl==='done'?' d':''}" data-pb="${esc(m.id)}"><i style="width:${m.dl==='done'?100:pc}%"></i></div><div data-pbt="${esc(m.id)}" class="eb${m.dl==='done'?' on':''}">${bs}</div></div>`;
+  return `<div class="erow" data-id="${esc(m.id)}"><div class="eth" style="background:${img?`#000 url('${img}') center/cover`:grad(m.show||m.title)}">${m.dl==='done'?'<span class="eplay">▶</span>':''}</div><div class="etx"><b>${esc(epLabel(m)||dispT(m))}</b><span>${esc(m.name)}</span>${m.dl==='done'?'<i class="inf2" data-info="'+esc(m.id)+'">ⓘ</i>':''}${(m.dl!=='done'&&m.err&&!a&&!queue.includes(m.id))?whyHTML(m):''}</div>${m.dl!=='done'?((a||queue.includes(m.id))?`<span class="edl fill" data-pbf="${esc(m.id)}" style="--p:${pc}%">${a?'⬇ '+pc+'%':'⏳ Queued'}</span>`:`<span class="edl" data-act="dl" data-id="${esc(m.id)}">⬇ Download</span>`):''}<div class="pb${m.dl==='done'?' d':''}" data-pb="${esc(m.id)}"><i style="width:${m.dl==='done'?100:pc}%"></i></div><div data-pbt="${esc(m.id)}" class="eb${m.dl==='done'?' on':''}">${bs}</div></div>`;
 }
 let gNames=[];
 function dlBtn(list,label,cls){const b=dlBtn0(list,label,cls);const d=list.filter(m=>m.dl&&m.dl!=='none');if(!d.length||cls!=='dls'||!/^S\d+$/.test(label))return b;const ids=esc(d.map(m=>m.id).join('|'));if(!list.some(m=>m.dl!=='done'&&!m.missing))return `<button class="dls del" data-act="rmset" data-ids="${ids}">🗑 Delete ${label} (${d.length})</button>`;return b+`<button class="dls rm" data-act="rmset" data-ids="${esc(d.map(m=>m.id).join('|'))}">🗑 Delete ${d.length}</button>`}
@@ -808,7 +808,8 @@ function paint(light){
 
 /* ---------- detail sheet ---------- */
 let sheetId=null;
-function openDetail(id){sheetId=id;$('#ovDetail').classList.add('on');paintSheet(true)}
+function hitPlay(e,card){const pb=card.querySelector('.playbig,.eplay');if(!pb)return false;const r=pb.getBoundingClientRect(),p=14;return e.clientX>=r.left-p&&e.clientX<=r.right+p&&e.clientY>=r.top-p&&e.clientY<=r.bottom+p}
+function openDetail(id){try{const sm=document.getElementById('showM');if(sm){__showOpen=null;sm.remove()}}catch(e){}sheetId=id;$('#ovDetail').classList.add('on');paintSheet(true)}
 function closeDetail(){sheetId=null;$('#ovDetail').classList.remove('on')}
 function paintSheet(full){
   if(!sheetId)return;
@@ -862,7 +863,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v98 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v99 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -1046,7 +1047,7 @@ document.addEventListener('click',async e=>{
     return;
   }
   const inf=e.target.closest('[data-info]');if(inf){openDetail(inf.dataset.info);return}
-  const card=e.target.closest('[data-id]');if(card&&card.classList.contains('card')||card&&card.classList.contains('btn')||card&&card.classList.contains('erow')){const it=items.find(x=>x.id===card.dataset.id);if(it&&it.dl==='done'){play(it.id)}else openDetail(card.dataset.id);return}
+  const card=e.target.closest('[data-id]');if(card&&card.classList.contains('card')||card&&card.classList.contains('btn')||card&&card.classList.contains('erow')){const it=items.find(x=>x.id===card.dataset.id);if(it&&it.dl==='done'&&(!(card.classList.contains('card')||card.classList.contains('erow'))||hitPlay(e,card))){play(it.id)}else openDetail(card.dataset.id);return}
   if(e.target.id==='ovDetail')closeDetail();
   if(e.target.id==='ovSet'){saveCfg();$('#ovSet').classList.remove('on')}
 });
@@ -1303,7 +1304,7 @@ new MutationObserver(()=>{const on=pl.classList.contains('on');if(on===was)retur
 var __fo=false;function showBlockOpen(g,L){__fo=true;try{return showBlock(g,L)}finally{__fo=false}}
 /* v69: go full screen on the tap itself, native fullscreen fallback, no stray chrome */
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-play],.card[data-id],.erow[data-id]');if(!t||e.target.closest('[data-info],[data-act]'))return;
-  const id=t.dataset.play||t.dataset.id;const it=items.find(x=>x.id===id);if(!(t.dataset.play||(it&&it.dl==='done')))return;
+  const id=t.dataset.play||t.dataset.id;const it=items.find(x=>x.id===id);if(!(t.dataset.play||(it&&it.dl==='done')))return;if(!t.dataset.play&&(t.classList.contains('card')||t.classList.contains('erow'))&&!hitPlay(e,t))return;
   const pl=document.getElementById('player');pl.classList.add('on');try{const f=pl.requestFullscreen||pl.webkitRequestFullscreen;if(f)Promise.resolve(f.call(pl)).catch(()=>{})}catch(x){}},true);
 vid.addEventListener('playing',()=>{try{const pl=document.getElementById('player');if(!document.fullscreenElement&&!document.webkitFullscreenElement&&!pl.requestFullscreen&&!pl.webkitRequestFullscreen&&vid.webkitEnterFullscreen)vid.webkitEnterFullscreen()}catch(e){}});
 vid.addEventListener('webkitendfullscreen',()=>{try{closePlayer()}catch(e){}});

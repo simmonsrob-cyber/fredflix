@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v96</title>
+<title>Fredflix v97</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -229,7 +229,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v96 ===================== */
+/* ===================== Fredflix v97 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -823,7 +823,7 @@ function paintSheet(full){
   }
   d.dataset.id=m.id;d.dataset.st=st;
   let btns='';
-  if(st==='done')btns=`<button class="btn w" data-play="${esc(m.id)}">▶ Play</button><button class="btn g" data-act="remove" data-id="${esc(m.id)}">🗑 Remove download</button>`;
+  if(st==='done')btns=`<button class="btn w" data-play="${esc(m.id)}">▶ Play</button><button class="btn w" data-act="share" data-id="${esc(m.id)}">📤 Share / AirDrop</button><button class="btn g" data-act="remove" data-id="${esc(m.id)}">🗑 Remove download</button>`;
   else if(st==='downloading'||st==='queued')btns=`<button class="btn g" data-act="pause" data-id="${esc(m.id)}">⏸ Pause</button>`;
   else btns=`<button class="btn r" data-act="dl" data-id="${esc(m.id)}">⬇ ${st==='partial'?'Resume download':'Download'}</button><button class="btn w" data-play="${esc(m.id)}">▶ Stream</button>${st==='partial'?`<button class="btn g" data-act="remove" data-id="${esc(m.id)}">🗑 Discard</button>`:''}`;
   const warn=!['mp4','m4v','mov'].includes(m.ext)?`<p class="note" style="color:#e8a33d">⚠ .${esc(m.ext)} files often won't play on iPhone/iPad. MP4 or M4V (H.264) works best.</p>`:'';
@@ -862,7 +862,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v96 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v97 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -873,6 +873,27 @@ function saveCfg(){if($('#sTmdb'))LS('ff_tmdb',$('#sTmdb').value.trim());if($('#
 /* ---------- player ---------- */
 const vid=$('#vid');let curId=null,curUrl=null,lastSave=0;
 async function play(id){try{await play0(id)}catch(e){}if(!curId){const pl=document.getElementById('player');pl.classList.remove('on');try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}}}
+window.__shf=null;
+async function shareDl(id,btn){
+  const m=items.find(x=>x.id===id);if(!m||m.dl!=='done')return;
+  if(!navigator.share){toast('Sharing is not supported in this browser.',4000);return}
+  try{
+    if(window.__shf&&window.__shf.id===id){
+      const f=window.__shf.file;window.__shf=null;if(btn)btn.textContent='📤 Share / AirDrop';
+      try{await navigator.share({files:[f],title:m.title})}catch(e){if(e&&e.name!=='AbortError')toast('Share failed: '+(e.message||e),6000)}
+      return;
+    }
+    if(btn){btn.textContent='⏳ Preparing…';btn.disabled=true}
+    toast('Getting the file ready…',3000);
+    let parts;try{parts=await chunksRead(id,m.chunks||0)}catch(e0){const ok=await healDl(m);if(!ok){toast('Part of this download was lost. Tap Download to finish it.',6000);if(btn){btn.textContent='📤 Share / AirDrop';btn.disabled=false}return}parts=await chunksRead(id,m.chunks||0)}
+    const ext=m.ext||'mp4';let nm=(m.name&&/\.[a-z0-9]{2,4}$/i.test(m.name))?m.name:(dispT(m)+'.'+ext);nm=nm.replace(/[\\/:*?"<>|]/g,'-');
+    const f=new File(parts,nm,{type:MIME[ext]||'video/mp4'});
+    if(navigator.canShare&&!navigator.canShare({files:[f]})){toast('This device will not share this file type.',5000);if(btn){btn.textContent='📤 Share / AirDrop';btn.disabled=false}return}
+    window.__shf={id,file:f};
+    if(btn){btn.disabled=false;btn.textContent='📤 Ready - tap again to share'}
+    toast('Ready. Tap the button again to open the share sheet.',5000);
+  }catch(e){window.__shf=null;if(btn){btn.disabled=false;btn.textContent='📤 Share / AirDrop'}toast('Could not prepare the file (it may be too big for this device\'s memory): '+(e.message||e),8000)}
+}
 async function play0(id){
   const m=items.find(x=>x.id===id);if(!m)return;
   try{
@@ -983,6 +1004,7 @@ document.addEventListener('click',async e=>{
     else if(a==='rmset'){const ids=(ac.dataset.ids||'').split('|').filter(Boolean);if(ids.length&&confirm('Delete '+ids.length+' downloaded video'+(ids.length===1?'':'s')+' from this device? They stay in Dropbox.')){for(const x of ids)await removeDl(x,1);toast('Deleted '+ids.length+' from this device',3000)}}
     else if(a==='pause')pauseDl(id);
     else if(a==='remove')removeDl(id);
+    else if(a==='share')shareDl(id,ac);
     else if(a==='closeSet'){saveCfg();$('#ovSet').classList.remove('on')}
     else if(a==='openSet')openSettings();
     else if(a==='sync')sync();

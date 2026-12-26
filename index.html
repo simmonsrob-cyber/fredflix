@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v74</title>
+<title>Fredflix v75</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -193,7 +193,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 .cwt b{display:block;font-size:20px;line-height:1.15}.cwt span{display:block;font-size:14px;opacity:.85;margin-top:2px}.cwt em{display:block;font-style:normal;font-size:12px;color:#ddd;margin-top:5px}
 .cwb{position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffffff40}.cwb i{display:block;height:100%;background:#e50914}
 .cw{margin-top:6px;flex:1 1 0;min-width:0}
-.cwWrap{display:flex;align-items:flex-start;gap:10px;padding-right:4%}
+.cwWrap{display:block}#navRq{flex:0 1 260px;min-width:150px;max-width:300px;align-self:center}
 #cwSide{flex:0 0 clamp(170px,26vw,250px);display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:44px}
 #cwSide #navTV{flex:none}#cwSide #navTV #c5b{text-align:center}#cwSide #navTV #c5b svg{width:min(190px,100%);max-width:100%;margin:0 auto}
 #cwSide #navRq{flex:none;max-width:none;width:100%}#cwSide #navRq #rq{max-height:220px}
@@ -212,8 +212,8 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v74</div><div id="acctInd"></div><div id="navTV"><div id="c5b"></div></div><div id="navRq"></div><div class="sp"></div>
-  <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">IMDb names</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni">☰</span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni">⟳</span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v75</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">IMDb names</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni">☰</span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni">⟳</span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button><div id="navRq"></div>
 </nav>
 <main id="main"></main>
 
@@ -227,7 +227,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v74 ===================== */
+/* ===================== Fredflix v75 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -729,7 +729,7 @@ function tLeft(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600)
 function contHero(list,P){if(!list.length)return '';
   return '<div class="cwWrap"><section class="row cw"><h2 class="sech">▶ Continue Watching<small>pick up where you left off</small></h2><div class="cwS">'+list.slice(0,10).map(m=>{const p=P[m.id],pc=Math.max(1,Math.min(99,Math.round(p.t/p.d*100)));const img=bUrl(m)||(m.meta&&m.meta.eu)||pUrl(m);
     const sub=m.season?epLabel(m):'';const ttl=m.show||dispT(m);
-    return '<div class="cwc" data-play="'+esc(m.id)+'" style="background:'+(img?"#000 url('"+img+"') center/cover":grad(ttl))+'"><div class="cwg"></div><div class="cwp">▶</div><div class="cwt"><b>'+esc(ttl)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'<em>'+pc+'% watched · '+tLeft(p.d-p.t)+' left'+(m.dl==='done'?'':' · ☁ streams')+'</em></div><div class="cwb"><i style="width:'+pc+'%"></i></div></div>'}).join('')+'</div></section><div id="cwSide"></div></div>'}
+    return '<div class="cwc" data-play="'+esc(m.id)+'" style="background:'+(img?"#000 url('"+img+"') center/cover":grad(ttl))+'"><div class="cwg"></div><div class="cwp">▶</div><div class="cwt"><b>'+esc(ttl)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'<em>'+pc+'% watched · '+tLeft(p.d-p.t)+' left'+(m.dl==='done'?'':' · ☁ streams')+'</em></div><div class="cwb"><i style="width:'+pc+'%"></i></div></div>'}).join('')+'</div></section></div>'}
 function rowHTML(title,list){return list.length?`<section class="row"><h2>${esc(title)}</h2><div class="strip">${list.map(cardHTML).join('')}</div></section>`:''}
 const SEEN_PREV=(()=>{const d=Date.now()-3*864e5;try{const v=JSON.parse(localStorage.getItem('ff_seen'));localStorage.setItem('ff_seen',JSON.stringify(Date.now()));return v||d}catch(e){return d}})();
 function featured(){
@@ -839,7 +839,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v74 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v75 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});

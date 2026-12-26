@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v101</title>
+<title>Fredflix v102</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -156,6 +156,7 @@ details.lf>.erow{padding:8px 14px}
 #showM .smx{position:absolute;top:6px;right:8px;width:38px;height:38px;font-size:22px;background:#2a2a2a;color:#fff;border:0;border-radius:50%}
 .showcard .cy{display:block!important}
 .card .inf{position:absolute;left:6px;top:6px;z-index:3;background:#000a;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:14px;color:#fff}
+.card .playbig,.eplay{transition:transform .15s ease}.card.ph .playbig{transform:translate(-50%,-50%) scale(1.25)}.erow.ph .eplay{transform:translate(-50%,-50%) scale(1.25)}.card.ph,.erow.ph{cursor:pointer}
 .card .playbig{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:#000a;border:2px solid #fff;color:#fff;display:grid;place-items:center;font-size:20px;padding-left:3px;z-index:2;pointer-events:none}
 .erow .inf2{font-style:normal;flex:0 0 auto;width:28px;height:28px;border-radius:50%;background:#333;display:grid;place-items:center;font-size:14px;color:#ddd}
 nav .nb{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:none;border:0;color:#fff;padding:4px 7px;min-width:54px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
@@ -229,7 +230,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v101 ===================== */
+/* ===================== Fredflix v102 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -809,6 +810,7 @@ function paint(light){
 
 /* ---------- detail sheet ---------- */
 let sheetId=null;
+let __phEl=null;document.addEventListener('mousemove',e=>{const c=e.target.closest&&e.target.closest('.card[data-id],.erow[data-id]');let on=null;if(c){const it=items.find(x=>x.id===c.dataset.id);if(it&&it.dl==='done'&&hitPlay(e,c))on=c}if(on!==__phEl){if(__phEl)__phEl.classList.remove('ph');if(on)on.classList.add('ph');__phEl=on}},{passive:true});
 function hitPlay(e,card){const pb=card.querySelector('.playbig,.eplay');if(!pb)return false;const r=pb.getBoundingClientRect(),p=14;return e.clientX>=r.left-p&&e.clientX<=r.right+p&&e.clientY>=r.top-p&&e.clientY<=r.bottom+p}
 function openDetail(id){try{const sm=document.getElementById('showM');if(sm){__showOpen=null;sm.remove()}}catch(e){}sheetId=id;$('#ovDetail').classList.add('on');paintSheet(true)}
 function closeDetail(){sheetId=null;$('#ovDetail').classList.remove('on')}
@@ -864,7 +866,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v101 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v102 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});

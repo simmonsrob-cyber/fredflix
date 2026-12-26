@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v94</title>
+<title>Fredflix v95</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -214,7 +214,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v94</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v95</div><div id="acctInd"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">Request IMDb artwork</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni">☰</span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni">⟳</span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button><div id="navRq"></div>
 </nav>
 <main id="main"></main>
@@ -229,7 +229,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v94 ===================== */
+/* ===================== Fredflix v95 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -261,6 +261,8 @@ const metaDel=id=>idb('meta','readwrite',s=>s.delete(id));
 const chunkPut=(id,i,b)=>idb('chunks','readwrite',s=>s.put(b,[id,i]));
 const chunksGet=id=>idb('chunks','readonly',s=>s.getAll(IDBKeyRange.bound([id,0],[id,1e9])));
 const chunksRead=async(id,n)=>{const out=[];for(let i=0;i<n;i+=25){const hi=Math.min(n-1,i+24);let part;try{part=await idb('chunks','readonly',s=>s.getAll(IDBKeyRange.bound([id,i],[id,hi]),hi-i+1))}catch(e){part=[];for(let j=i;j<=hi;j++){let one;try{one=await idb('chunks','readonly',s=>s.get([id,j]))}catch(e2){throw new Error('Saved piece '+(j+1)+' of '+n+' cannot be read. Delete this download and download it again.')}part.push(one)}}if(part.length!==hi-i+1||part.some(p=>p==null))throw new Error('Saved pieces are missing near '+(i+1)+' of '+n+'. Delete this download and download it again.');for(const p of part)out.push(p instanceof Blob?p:new Blob([p]))}return out};
+const scanChunks=id=>getDB().then(d=>new Promise((res,rej)=>{const t=d.transaction('chunks','readonly');const out={};const rq=t.objectStore('chunks').openCursor(IDBKeyRange.bound([id,0],[id,1e9]));rq.onsuccess=()=>{const c=rq.result;if(!c)return;const v=c.value;out[c.key[1]]=(v&&(v.size!==undefined?v.size:v.byteLength))||0;c.continue()};t.oncomplete=()=>res(out);t.onerror=t.onabort=()=>rej(t.error||new Error('scan failed'))}));
+async function healDl(m){const sz=await scanChunks(m.id);let i=0,b=0;while(sz[i]!==undefined){b+=sz[i];i++}if(b>=m.size){m.chunks=i;m.bytes=b;await metaPut(m);return true}await idb('chunks','readwrite',s=>s.delete(IDBKeyRange.bound([m.id,i],[m.id,1e9])));m.dl=b>0?'partial':'none';m.bytes=b;m.chunks=i;m.err=null;await metaPut(m);paint();return false}
 const chunksDel=id=>idb('chunks','readwrite',s=>s.delete(IDBKeyRange.bound([id,0],[id,1e9])));
 
 /* ---------- state ---------- */
@@ -606,6 +608,7 @@ async function runDownload(m){
   try{
     ph='token';await freshBlobs(m);const t=await token(m.acct||1);
     let have=m.bytes||0,idx=m.chunks||0;
+    if(m.dl==='done'&&m.size&&have>=m.size){dbg('already complete');return}
     const headers={Authorization:'Bearer '+t,'Dropbox-API-Arg':JSON.stringify({path:m.id})};
     const url='https://content.dropboxapi.com/2/files/download';
     let res;let stalled=false;
@@ -859,7 +862,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v94 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v95 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -876,7 +879,7 @@ async function play0(id){
     let src;
     if(m.dl==='done'){
       toast('Loading…',1500);
-      const parts=await chunksRead(id,m.chunks||0);
+      let parts;try{parts=await chunksRead(id,m.chunks||0)}catch(e0){const ok=await healDl(m);if(!ok){toast('Part of this download was lost ('+Math.round((m.bytes||0)/(m.size||1)*100)+'% saved). Tap Download to finish it.',8000);return}try{parts=await chunksRead(id,m.chunks||0)}catch(e1){parts=await chunksGet(id)}}
       curUrl=URL.createObjectURL(new Blob(parts,{type:MIME[m.ext]||'video/mp4'}));src=curUrl;
     }else{
       if(!navigator.onLine){toast('You\'re offline — download it first to watch offline');return}

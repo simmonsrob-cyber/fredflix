@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v99</title>
+<title>Fredflix v100</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -229,7 +229,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v99 ===================== */
+/* ===================== Fredflix v100 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -792,7 +792,8 @@ function renderFull(){
   {const nu=items.filter(m=>m.up&&!m.missing&&Date.parse(m.up)>SEEN_PREV).sort((a,b)=>b.up.localeCompare(a.up));
    if(nu.length)h+=`<section class="row hot"><h2>🔥 NEW ITEMS 🔥 <span class="hotb">HOT</span></h2><div class="strip">${nu.map(cardHTML).join('')}</div></section>`}
   const off=!!LS('ff_off');const todo=items.filter(m=>m.dl!=='done'&&!m.missing);const pctAll=items.length?Math.round(down.length/items.length*100):0;
-  h+=`<div id="stat"><div class="t"><b>${down.length} of ${items.length}</b> available offline${todo.length?' • '+fmtSize(todo.reduce((a,m)=>a+(m.size||0),0))+' to download':''}</div><div class="sb"><i style="width:${pctAll}%"></i></div></div>`;
+  const parts=items.filter(m=>m.dl==='partial'&&!m.missing&&!active[m.id]&&!queue.includes(m.id));
+  h+=`<div id="stat"><div class="t"><b>${down.length} of ${items.length}</b> available offline${todo.length?' • '+fmtSize(todo.reduce((a,m)=>a+(m.size||0),0))+' to download':''}</div>${parts.length?`<button class="btn r" data-act="contpart">⏯ Continue ${parts.length} partial download${parts.length===1?'':'s'}</button>`:''}<div class="sb"><i style="width:${pctAll}%"></i></div></div>`;
   if(off){h+=downRowHTML('On this device',down,groups);h+=viewOut(gMov,gTV,true,two);}else{
   window.__fullG=groups;const fx=gr=>{const o={};for(const g in gr){const L=gr[g].filter(m=>!m.missing);if(L.length)o[g]=L}return o};
   {const sv=viewOut(fx(gMov),fx(gTV),false,two);if(sv)h+='<h2 class="sech">☁ On the server<small>'+items.filter(m=>!m.missing).length+' titles · still in Dropbox</small>'+(todo.length?'<button class="btn r" data-act="syncAll" style="margin-left:auto;font-size:13px;padding:6px 14px">⬇ Sync all</button>':'')+'</h2>'+sv}
@@ -863,7 +864,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v99 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v100 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -1004,6 +1005,7 @@ document.addEventListener('click',async e=>{
     else if(a==='dl')enqueue(id);
     else if(a==='rmset'){const ids=(ac.dataset.ids||'').split('|').filter(Boolean);if(ids.length&&confirm('Delete '+ids.length+' downloaded video'+(ids.length===1?'':'s')+' from this device? They stay in Dropbox.')){for(const x of ids)await removeDl(x,1);toast('Deleted '+ids.length+' from this device',3000)}}
     else if(a==='pause')pauseDl(id);
+    else if(a==='contpart'){const ids=ordIds(items.filter(m=>m.dl==='partial'&&!m.missing&&!active[m.id]&&!queue.includes(m.id)).map(m=>m.id));ids.forEach(enqueue);render();toast('Continuing '+ids.length+' partial download'+(ids.length===1?'':'s')+' — keep the screen on',4000)}
     else if(a==='remove')removeDl(id);
     else if(a==='share')shareDl(id,ac);
     else if(a==='closeSet'){saveCfg();$('#ovSet').classList.remove('on')}

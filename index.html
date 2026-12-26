@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v86</title>
+<title>Fredflix v87</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -214,7 +214,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v86</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v87</div><div id="acctInd"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">Request IMDb artwork</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni">☰</span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni">⟳</span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button><div id="navRq"></div>
 </nav>
 <main id="main"></main>
@@ -229,7 +229,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v86 ===================== */
+/* ===================== Fredflix v87 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -568,6 +568,7 @@ async function pump(){
         const m=cur();if(!m)break;
         const b0=m.bytes||0;await runDownload(m);
         const n=cur();if(n&&(n.bytes||0)>b0)tries=0;
+        dbg('pump n.dl='+(n&&n.dl)+' int='+interrupted.has(id)+' cancel='+cancelRetry.has(id)+' fatal='+fatalDl.has(id));
         if(!n||n.dl==='done'||!interrupted.has(id)||cancelRetry.has(id)||fatalDl.has(id))break;
         interrupted.delete(id);retrying.add(id);paint();
         if(!navigator.onLine)await new Promise(r=>window.addEventListener('online',r,{once:true}));
@@ -594,9 +595,10 @@ function whyStop(e,since){const msg=String((e&&e.message)||e||'');
   if(/quota|storage|full/i.test(msg))return 'Not enough storage on this device.';
   return msg||'Unknown error';}
 function whyHTML(m){return '<div class="why">⚠ '+esc(m.err.why)+'</div>'}
+function dbg(t){try{const a=(window.__dbg=window.__dbg||[]);a.push(new Date().toTimeString().slice(0,8)+' '+t);if(a.length>7)a.shift();let d=document.getElementById('dbg');if(!d){d=document.createElement('div');d.id='dbg';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#9f9;font:11px/1.3 monospace;padding:4px 6px;white-space:pre-wrap;pointer-events:none';document.body.appendChild(d)}d.textContent=a.join('\n')}catch(e){}}
 async function runDownload(m){
   const ctl=new AbortController();const startedAt=Date.now();active[m.id]={ctl,bytes:m.bytes||0};paint();
-  persistStorage();
+  persistStorage();dbg('start '+String(m.title).slice(0,18)+' have='+(m.bytes||0)+' size='+m.size+' dl='+m.dl);
   let tick=0;let ph='start';const ui=()=>{const n=Date.now();if(n-tick>300){tick=n;try{paint(true);paintBars()}catch(x){}}};
   try{
     ph='token';const t=await token(m.acct||1);
@@ -610,11 +612,11 @@ async function runDownload(m){
       try{
         arm();ph='fetch';
         res=await fetch(url,{method:'POST',headers:have>0?{...headers,Range:'bytes='+have+'-'}:headers,signal:c2.signal});
-        if(have>0&&res.status!==206){try{if(res.body)res.body.cancel()}catch(e){}await chunksDel(m.id);have=0;idx=0;m.bytes=0;m.chunks=0;continue}
+        dbg('http '+res.status+' have='+have);if(have>0&&res.status!==206){try{if(res.body)res.body.cancel()}catch(e){}await chunksDel(m.id);have=0;idx=0;m.bytes=0;m.chunks=0;continue}
         if(!res.ok)throw new Error('Dropbox '+res.status+' '+(await res.text()).slice(0,100));
         const rd=res.body.getReader();let buf=[],bl=0,last=Date.now();
         const flush=async()=>{if(!bl)return;ph='save';const b=new Blob(buf);buf=[];bl=0;last=Date.now();
-          await chunkPut(m.id,idx++,b);have+=b.size;m.bytes=have;m.chunks=idx;m.dl='partial';await metaPut(m)};
+          await chunkPut(m.id,idx++,b);have+=b.size;m.bytes=have;m.chunks=idx;m.dl='partial';await metaPut(m);dbg('saved '+have)};
         try{
           for(;;){arm();ph='read';const {done,value}=await rd.read();if(done)break;
             buf.push(value);bl+=value.length;active[m.id].bytes=have+bl;ui();
@@ -627,13 +629,14 @@ async function runDownload(m){
       finally{clearTimeout(wd);ctl.signal.removeEventListener('abort',fwd)}
     }
     if(m.bytes<m.size)throw new Error('Download incomplete');
-    m.dl='done';m.err=null;await metaPut(m);toast('Downloaded: '+m.title);
+    dbg('DONE');m.dl='done';m.err=null;await metaPut(m);toast('Downloaded: '+m.title);
   }catch(e){
+    dbg('EXIT '+ph+' '+((e&&e.name)||'')+': '+String((e&&e.message)||e).slice(0,60)+' cancel='+cancelRetry.has(m.id));
     if(e.name==='AbortError'&&cancelRetry.has(m.id)){m.dl=m.bytes>0?'partial':'none';await metaPut(m)}
     else{const fatal=/Dropbox (401|403|409)|quota|not enough|storage|full/i.test(String((e&&e.message)||e));if(fatal)fatalDl.add(m.id);interrupted.add(m.id);m.err={t:Date.now(),why:whyStop(e,startedAt)+' ['+ph+' '+((e&&e.name)||'')+': '+String((e&&e.message)||e).slice(0,80)+' @'+Math.round((m.bytes||0)/1048576*10)/10+'MB '+Math.round((Date.now()-startedAt)/1000)+'s]'};try{await metaPut(m)}catch(x){}toast((fatal?'Stopped: ':'Retrying: ')+m.title+' - '+m.err.why,5000)}
   }finally{delete active[m.id];paint()}
 }
-function pauseDl(id){cancelRetry.add(id);queue=queue.filter(x=>x!==id);if(active[id])active[id].ctl.abort();else paint()}
+function pauseDl(id){dbg('PAUSE by '+String(new Error().stack).split('\n').slice(1,4).map(x=>x.trim().slice(0,50)).join(' < '));cancelRetry.add(id);queue=queue.filter(x=>x!==id);if(active[id])active[id].ctl.abort();else paint()}
 async function removeDl(id,q){
   const m=items.find(x=>x.id===id);if(!m)return;
   pauseDl(id);await new Promise(r=>setTimeout(r,50));
@@ -851,7 +854,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v86 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v87 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});

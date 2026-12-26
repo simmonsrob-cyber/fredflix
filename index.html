@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v80</title>
+<title>Fredflix v81</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -195,7 +195,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 .cwb{position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffffff40}.cwb i{display:block;height:100%;background:#e50914}
 .cw{margin-top:6px;flex:0 1 auto;min-width:0}
 .cwWrap{display:flex;align-items:flex-start;justify-content:flex-start;gap:18px;padding-right:4%}.cwWrap>#navRq:first-child{margin-left:4%}.rql{display:none;position:absolute;top:calc(100% + 6px);right:0;width:min(360px,90vw);max-height:60vh;overflow:auto;background:#181818;border:1px solid #333;border-radius:12px;padding:4px 12px;z-index:90;box-shadow:0 10px 30px #000c}#rq.open .rql{display:block}#navRq #rq .tx b{font-size:14px}#navRq #rq .li{padding:8px 0}
-#navRq{flex:0 1 300px;min-width:200px;max-width:340px;align-self:center;margin:0 0 0 6px}#navRq .rql{display:none;position:absolute;top:100%;right:0;width:min(360px,90vw);max-height:60vh;overflow:auto;background:#181818;border:1px solid #333;border-radius:12px;padding:4px 12px;z-index:90;box-shadow:0 10px 30px #000c}#navRq #rq.open .rql,#navRq #rq.hv .rql{display:block}#navRq #rq .none{margin:8px 0 2px;font-size:13px;color:#999}#navRq #rq .f input{font-size:14px;padding:9px 10px}
+#navRq{flex:0 1 470px;min-width:min(390px,100%);max-width:520px;align-self:center;margin:0 0 0 6px}#navRq .rql{display:none;position:absolute;top:100%;right:0;width:min(360px,90vw);max-height:60vh;overflow:auto;background:#181818;border:1px solid #333;border-radius:12px;padding:4px 12px;z-index:90;box-shadow:0 10px 30px #000c}#navRq #rq.open .rql,#navRq #rq.hv .rql{display:block}#navRq #rq .none{margin:8px 0 2px;font-size:13px;color:#999}#navRq #rq .f input{font-size:13px;padding:8px 10px;min-width:210px}
 #cwSide{flex:0 0 clamp(170px,26vw,250px);display:flex;flex-direction:column;align-items:stretch;gap:10px;margin-top:44px}
 #cwSide #navTV{flex:none}#cwSide #navTV #c5b{text-align:center}#cwSide #navTV #c5b svg{width:min(190px,100%);max-width:100%;margin:0 auto}
 #cwSide #navRq{flex:none;max-width:none;width:100%}#cwSide #navRq #rq{max-height:220px}
@@ -214,7 +214,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v80</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v81</div><div id="acctInd"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">Request IMDb artwork</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni">☰</span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni">⟳</span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button><div id="navRq"></div>
 </nav>
 <main id="main"></main>
@@ -229,7 +229,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v80 ===================== */
+/* ===================== Fredflix v81 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -842,7 +842,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v80 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v81 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});

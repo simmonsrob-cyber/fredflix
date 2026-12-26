@@ -1,5 +1,5 @@
-// Fredflix v61 service worker - caches the app shell so it opens offline
-const C = 'fredflix-v61';
+// Fredflix v62 service worker - caches the app shell so it opens offline
+const C = 'fredflix-v62';
 const ASSETS = ['./index.html'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v70</title>
+<title>Fredflix v71</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -175,6 +175,14 @@ nav .nb .nl{font-size:11px;font-weight:600;letter-spacing:.2px;color:#cfcfcf;whi
 #c5row #c5b{padding:0!important;flex:0 0 auto;background:none}
 #c5row #c5b svg{width:190px!important;max-width:44vw;margin:0!important}
 #c5row #rq{flex:1 1 320px;margin:0;min-width:0}
+nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
+#acctInd{flex-direction:column;align-items:stretch;gap:5px;flex-wrap:nowrap}
+#navTV{flex:0 0 auto}#navTV #c5b{padding:0;background:none;text-align:center}#navTV #c5b svg{width:128px;max-width:20vw;display:block;margin:0;cursor:pointer}
+#navRq{flex:1 1 260px;min-width:0;max-width:560px}
+#navRq #rq{margin:0;padding:6px 10px;max-height:92px;overflow:auto;background:#ffffff10;border:1px solid #ffffff1f;border-radius:12px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#navRq #rq h3{font-size:12px;margin:0 0 4px}#navRq #rq .f{gap:6px}#navRq #rq input{padding:6px 9px;font-size:13px}#navRq #rq .btn{padding:6px 11px!important;font-size:12px!important}
+#navRq #rq .li{padding:5px 0}#navRq #rq .tx b{font-size:12px}#navRq #rq .up{min-width:40px;padding:4px 6px;font-size:12px}
+#main{padding-top:calc(var(--navh,96px) - 8px)}
 .chs{display:flex;flex-direction:column;gap:10px;padding:0 4px}
 .ch{display:flex;align-items:center;gap:12px;background:#1a1a1a;border-radius:10px;padding:10px;cursor:pointer;border:1px solid #2c2c2c}
 .ch:active{background:#262626}
@@ -190,7 +198,7 @@ nav .nb .nl{font-size:11px;font-weight:600;letter-spacing:.2px;color:#cfcfcf;whi
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v70</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v71</div><div id="acctInd"></div><div id="navTV"><div id="c5b"></div></div><div id="navRq"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">IMDb names</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni">☰</span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni">⟳</span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button>
 </nav>
 <main id="main"></main>
@@ -205,7 +213,7 @@ nav .nb .nl{font-size:11px;font-weight:600;letter-spacing:.2px;color:#cfcfcf;whi
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v70 ===================== */
+/* ===================== Fredflix v71 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -724,14 +732,14 @@ function secTag(l){try{if(!(LS('ff_auth')&&LS('ff_auth2')))return '';const n=/Mo
 function secH(l){return '<h2 style="margin:28px 4% 0;font-size:22px;color:#fff;border-left:4px solid #e50914;padding-left:10px">'+l+secTag(l)+'</h2>'}
 function libList(ent,row){const two=!!(LS('ff_auth2')&&cfg().folder2);if(!two)return ent.map(row).join('');const mv=ent.filter(e=>e.a===2),tv=ent.filter(e=>e.a!==2);return (mv.length?secH('🎬 Movies')+mv.map(row).join(''):'')+(tv.length?secH('📺 TV Shows')+tv.map(row).join(''):'')}
 function renderFull(){
-  const main=$('#main');
+  const main=$('#main');try{paintTop()}catch(e){}
   if(!items.length){
     const au=!!LS('ff_auth'),fo=cfg().folder;
     const msg=!au?'Sign in to Dropbox to bring your videos to this device.':!fo?'Pick the Dropbox folder that holds your videos.':'No videos found in “'+esc(fo)+'”. Tap ⟳ to sync.';
     const act=!au?'connect':!fo?'pickFolder':'sync';
     const lbl=!au?'Sign in with Dropbox':!fo?'Choose folder':'⟳ Sync now';
     const mkB=n=>{const has=!!LS(n===2?'ff_auth2':'ff_auth');const em=LS('ff_em'+n)||(n===2?'fredbox6969@gmail.com':'fredbox420@gmail.com');return '<button class="btn '+(has?'g':'r')+'" onclick="'+(has?'acctMenu('+n+')':'startAuth(false,'+n+')')+'" style="display:block;margin:10px auto;min-width:270px;font-size:17px;padding:14px 18px">'+(n===2?'1. Movies':'2. TV Shows')+(has?' ✓ connected':' - sign in')+'<br><small style="font-weight:400;opacity:.85">'+esc(em)+'</small></button>'};const accts=mkB(2)+mkB(1);
-    main.innerHTML=reqHTML()+`<div id="empty">${C5TV}<div class="logo">Fredflix</div><p>${msg}</p>${accts}<p style="font-size:12px;opacity:.6;max-width:320px;margin:6px auto">Each button asks for its own Dropbox login. If Dropbox shows the wrong account, tap Not you, or sign out of Dropbox in Safari first.</p>${au?`<button class="btn r" data-act="${act}">${lbl}</button>`:''}<p style="margin-top:18px"><button class="btn g" data-act="openSet" style="font-size:14px;padding:8px 14px">⚙ Settings</button></p></div>`;
+    main.innerHTML=`<div id="empty">${C5TV}<div class="logo">Fredflix</div><p>${msg}</p>${accts}<p style="font-size:12px;opacity:.6;max-width:320px;margin:6px auto">Each button asks for its own Dropbox login. If Dropbox shows the wrong account, tap Not you, or sign out of Dropbox in Safari first.</p>${au?`<button class="btn r" data-act="${act}">${lbl}</button>`:''}<p style="margin-top:18px"><button class="btn g" data-act="openSet" style="font-size:14px;padding:8px 14px">⚙ Settings</button></p></div>`;
     return;
   }
   const P=prog();const f=featured();
@@ -744,7 +752,7 @@ function renderFull(){
   const nsort=a=>a.slice().sort((x,y)=>x.name.localeCompare(y.name,undefined,{numeric:true,sensitivity:'base'}));
   const two=!!(LS('ff_auth2')&&cfg().folder2);const gMov={},gTV={};for(const g in groups)for(const m of groups[g]){const T=(two&&m.acct===2)?gMov:gTV;(T[g]=T[g]||[]).push(m)}
   const secOut=(lab,gr,offOnly)=>{const gn=Object.keys(gr).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));let s='';for(const g of gn){const L=offOnly?nsort(gr[g]).filter(m=>m.dl==='done'):nsort(gr[g]);if(L.length){if(two&&((gr===gMov&&g==='Movies')||(gr===gTV&&g==='TV Shows'))&&!L.every(m=>m.season))s+='<section class="row"><div class="fbar q" style="margin:10px 4% 0">'+dlBtn(L,'Download all '+L.length,'dls')+'</div><div class="strip">'+L.map(cardHTML).join('')+'</div></section>';else s+=folderHTML(g,L)}}return s?(two?secH(lab):'')+s:''};
-  let h='<div id="c5row"><div id="c5b">'+C5TV+'</div>'+reqHTML()+'</div>'+contHero(cont,P);
+  let h=contHero(cont,P);
   if(f){
     const fp=P[f.id];const resume=fp&&fp.t>5&&fp.t<fp.d*.95;
     h+=`<section id="hero" style="background:${bUrl(f)?`#000 url('${bUrl(f)}') center/cover`:grad(f.title)}"><div class="in"><h1>${esc(dispT(f))}</h1><div class="sub">${esc([f.year,f.ext.toUpperCase(),fmtSize(f.size),f.dl==='done'?'Downloaded':'In Dropbox'].filter(Boolean).join('  •  '))}</div>${f.meta&&f.meta.overview?`<div class="sub" style="max-width:520px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(f.meta.overview)}</div>`:''}<button class="btn w" data-play="${esc(f.id)}">▶ ${resume?'Resume':'Play'}</button> <button class="btn g" data-id="${esc(f.id)}">ⓘ Info</button></div></section>`;
@@ -822,7 +830,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v70 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v71 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -1230,6 +1238,9 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 vid.addEventListener('playing',()=>{try{const pl=document.getElementById('player');if(!document.fullscreenElement&&!document.webkitFullscreenElement&&!pl.requestFullscreen&&!pl.webkitRequestFullscreen&&vid.webkitEnterFullscreen)vid.webkitEnterFullscreen()}catch(e){}});
 vid.addEventListener('webkitendfullscreen',()=>{try{closePlayer()}catch(e){}});
 document.addEventListener('fullscreenchange',()=>{const pl=document.getElementById('player');if(!document.fullscreenElement&&pl.classList.contains('on')&&!vid.paused){}});
+/* v71: TV animation + request box live in the top bar */
+function paintTop(){const r=document.getElementById('navRq');if(!r)return;const a=document.activeElement;if(a&&a.id==='rqIn')return;r.innerHTML=reqHTML()}
+{const t=document.getElementById('c5b');if(t&&!t.firstChild)t.innerHTML=C5TV;try{paintTop()}catch(e){}}
 </script>
 </body>
 </html>

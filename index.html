@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v87</title>
+<title>Fredflix v88</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -189,7 +189,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 .cwc{position:relative;flex:0 0 auto;width:min(440px,84vw);aspect-ratio:16/9;border-radius:12px;overflow:hidden;cursor:pointer;scroll-snap-align:start;box-shadow:0 8px 24px #000b;transition:transform .15s}
 .cwc:active{transform:scale(.98)}
 .cwg{position:absolute;inset:0;background:linear-gradient(#0000 35%,#000e)}
-.cwp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#0009;border:2px solid #fff;color:#fff;display:grid;place-items:center;font-size:24px;padding-left:4px}
+.cwp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:transparent;border:2px solid #ffffff99;opacity:.7;display:grid;place-items:center;padding-left:4px}.cwp svg{width:24px;height:24px;display:block;fill:#fff}
 .cwt{position:absolute;left:16px;right:16px;bottom:18px;color:#fff;text-shadow:0 2px 8px #000}
 .cwt b{display:block;font-size:20px;line-height:1.15}.cwt span{display:block;font-size:14px;opacity:.85;margin-top:2px}.cwt em{display:block;font-style:normal;font-size:12px;color:#ddd;margin-top:5px}
 .cwb{position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffffff40}.cwb i{display:block;height:100%;background:#e50914}
@@ -214,7 +214,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v87</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v88</div><div id="acctInd"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">Request IMDb artwork</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni">☰</span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni">⟳</span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button><div id="navRq"></div>
 </nav>
 <main id="main"></main>
@@ -229,7 +229,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v87 ===================== */
+/* ===================== Fredflix v88 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -744,7 +744,7 @@ function tLeft(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600)
 function contHero(list,P){if(!list.length)return '';
   return '<section class="row cw"><h2 class="sech">▶ Continue Watching<small>pick up where you left off</small></h2><div class="cwS">'+list.slice(0,10).map(m=>{const p=P[m.id],pc=Math.max(1,Math.min(99,Math.round(p.t/p.d*100)));const img=bUrl(m)||(m.meta&&m.meta.eu)||pUrl(m);
     const sub=m.season?epLabel(m):'';const ttl=m.show||dispT(m);
-    return '<div class="cwc" data-play="'+esc(m.id)+'" style="background:'+(img?"#000 url('"+img+"') center/cover":grad(ttl))+'"><div class="cwg"></div><div class="cwp">▶</div><div class="cwt"><b>'+esc(ttl)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'<em>'+pc+'% watched · '+tLeft(p.d-p.t)+' left'+(m.dl==='done'?'':' · ☁ streams')+'</em></div><div class="cwb"><i style="width:'+pc+'%"></i></div></div>'}).join('')+'</div></section>'}
+    return '<div class="cwc" data-play="'+esc(m.id)+'" style="background:'+(img?"#000 url('"+img+"') center/cover":grad(ttl))+'"><div class="cwg"></div><div class="cwp"><svg viewBox="0 0 24 24"><path d="M6 3.5v17l14-8.5z"/></svg></div><div class="cwt"><b>'+esc(ttl)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'<em>'+pc+'% watched · '+tLeft(p.d-p.t)+' left'+(m.dl==='done'?'':' · ☁ streams')+'</em></div><div class="cwb"><i style="width:'+pc+'%"></i></div></div>'}).join('')+'</div></section>'}
 function rowHTML(title,list){return list.length?`<section class="row"><h2>${esc(title)}</h2><div class="strip">${list.map(cardHTML).join('')}</div></section>`:''}
 const SEEN_PREV=(()=>{const d=Date.now()-3*864e5;try{const v=JSON.parse(localStorage.getItem('ff_seen'));localStorage.setItem('ff_seen',JSON.stringify(Date.now()));return v||d}catch(e){return d}})();
 function featured(){
@@ -854,7 +854,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v87 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v88 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v100</title>
+<title>Fredflix v101</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -229,7 +229,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v100 ===================== */
+/* ===================== Fredflix v101 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -702,7 +702,7 @@ function folderHTML(g,list){
       body=`<div class="strip">${list.map(cardHTML).join('')}</div>`;
     }
   }
-  return `<section class="row fold"><h2 class="fh" data-act="togg" data-g="${esc(g)}"><span class="ch">${open?'▾':'▸'}</span>${cov?`<img class="fc" src="${pUrl(cov)}" alt="">`:''} ${esc(g)} <small>${list.length} · ${off} offline</small>${quick}</h2>${body}</section>`;
+  return `<section class="row fold"><h2 class="fh" data-act="togg" data-g="${esc(g)}"><span class="ch">${open?'▾':'▸'}</span>${cov?`<img class="fc" src="${pUrl(cov)}" alt="">`:''} ${esc(g.split(' / ').pop())} <small>${list.length} · ${off} offline</small>${quick}</h2>${body}</section>`;
 }
 /* folder-level fallback art */
 const fartTried={};
@@ -864,7 +864,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v100 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v101 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -1213,7 +1213,7 @@ function isRootGrp(g){const rb=((cfg().folder||'').replace(/^\/+|\/+$/g,'').spli
 function grpIds(L){return esc(L.filter(m=>m.dl==='done').map(m=>m.id).join('|'))}
 function showBlock(g,L){return '<div class="fgrp" data-ids="'+grpIds(L)+'">'+folderHTML(g,L)+'</div>'}
 var __grp={},__showOpen=null;
-function showCard(g,L){const p=L.find(m=>pUrl(m));const off=L.filter(m=>m.dl==='done').length;return '<button class="card hasp showcard" data-show="'+esc(g)+'" style="background:'+(p?'#000 url(\''+pUrl(p)+'\') center/cover':grad(g))+'"><div class="ct">'+esc(g)+'</div><div class="cy">'+L.length+' episodes'+(off?' · '+off+' offline':'')+'</div></button>'}
+function showCard(g,L){const p=L.find(m=>pUrl(m));const off=L.filter(m=>m.dl==='done').length;return '<button class="card hasp showcard" data-show="'+esc(g)+'" style="background:'+(p?'#000 url(\''+pUrl(p)+'\') center/cover':grad(g))+'"><div class="ct">'+esc(g.split(' / ').pop())+'</div><div class="cy">'+L.length+' episodes'+(off?' · '+off+' offline':'')+'</div></button>'}
 function refreshShow(){const o=document.getElementById('showM');if(!o)return;if(!__showOpen||!__grp[__showOpen]){o.remove();__showOpen=null;return}const was=o.querySelector('.smb');const sc=was?was.scrollTop:0;o.querySelector('.smb').innerHTML=showBlockOpen(__showOpen,__grp[__showOpen]);o.querySelector('.smb').scrollTop=sc}
 function openShow(g){__showOpen=g;let o=document.getElementById('showM');if(!o){o=document.createElement('div');o.id='showM';o.innerHTML='<div class="smc"><button class="smx" id="showX">✕</button><div class="smb"></div></div>';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.id==='showX'){__showOpen=null;o.remove()}})}refreshShow()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-show]');if(b)openShow(b.getAttribute('data-show'))});

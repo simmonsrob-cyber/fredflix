@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v67</title>
+<title>Fredflix v68</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -186,7 +186,7 @@ nav .nb .nl{font-size:11px;font-weight:600;letter-spacing:.2px;color:#cfcfcf;whi
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v67</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v68</div><div id="acctInd"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">IMDb names</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni">☰</span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni">⟳</span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button>
 </nav>
 <main id="main"></main>
@@ -201,7 +201,7 @@ nav .nb .nl{font-size:11px;font-weight:600;letter-spacing:.2px;color:#cfcfcf;whi
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v67 ===================== */
+/* ===================== Fredflix v68 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -638,7 +638,7 @@ function dlBtn0(list,label,cls){
   return `<button class="${cls}${act?' fill':''}" style="--p:${pct}%" data-all="${esc(list.map(m=>m.id).join('|'))}" data-act="dlset" data-ids="${esc(left.map(m=>m.id).join('|'))}">⬇ ${label}${sz?' ('+fmtSize(sz)+')':''}</button>`;
 }
 function folderHTML(g,list){
-  const open=(LS('ff_open')||{})[g];const off=list.filter(m=>m.dl==='done').length;
+  const open=__fo||(LS('ff_open')||{})[g];const off=list.filter(m=>m.dl==='done').length;
   const cov=list.find(m=>pUrl(m));
   let quick='';
   {const ss={};if(list.length&&list.every(m=>m.season)){for(const m of list)(ss[m.season]=ss[m.season]||[]).push(m);quick='<div class="fbar q">'+Object.keys(ss).map(Number).sort((a,b)=>a-b).map(n=>dlBtn(ss[n],'S'+n,'dls')).join('')+'</div>'}else quick=`<div class="fbar q">${dlBtn(list,'Download all '+list.length,'dls')}</div>`}
@@ -818,7 +818,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v67 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v68 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -1129,7 +1129,7 @@ function grpIds(L){return esc(L.filter(m=>m.dl==='done').map(m=>m.id).join('|'))
 function showBlock(g,L){return '<div class="fgrp" data-ids="'+grpIds(L)+'">'+folderHTML(g,L)+'</div>'}
 var __grp={},__showOpen=null;
 function showCard(g,L){const p=L.find(m=>pUrl(m));const off=L.filter(m=>m.dl==='done').length;return '<button class="card hasp showcard" data-show="'+esc(g)+'" style="background:'+(p?'#000 url(\''+pUrl(p)+'\') center/cover':grad(g))+'"><div class="ct">'+esc(g)+'</div><div class="cy">'+L.length+' episodes'+(off?' · '+off+' offline':'')+'</div></button>'}
-function refreshShow(){const o=document.getElementById('showM');if(!o)return;if(!__showOpen||!__grp[__showOpen]){o.remove();__showOpen=null;return}const was=o.querySelector('.smb');const sc=was?was.scrollTop:0;o.querySelector('.smb').innerHTML=showBlock(__showOpen,__grp[__showOpen]).replace('<details','<details open');o.querySelector('.smb').scrollTop=sc}
+function refreshShow(){const o=document.getElementById('showM');if(!o)return;if(!__showOpen||!__grp[__showOpen]){o.remove();__showOpen=null;return}const was=o.querySelector('.smb');const sc=was?was.scrollTop:0;o.querySelector('.smb').innerHTML=showBlockOpen(__showOpen,__grp[__showOpen]);o.querySelector('.smb').scrollTop=sc}
 function openShow(g){__showOpen=g;let o=document.getElementById('showM');if(!o){o=document.createElement('div');o.id='showM';o.innerHTML='<div class="smc"><button class="smx" id="showX">✕</button><div class="smb"></div></div>';document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target===o||e.target.id==='showX'){__showOpen=null;o.remove()}})}refreshShow()}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-show]');if(b)openShow(b.getAttribute('data-show'))});
 function gridOut(gm,gt,off){
@@ -1216,6 +1216,8 @@ new MutationObserver(()=>{const on=pl.classList.contains('on');if(on===was)retur
 })();
 /* v65: IMDb names button */
 {const mb=document.getElementById('metaBtn');if(mb)mb.onclick=()=>{toast('Getting IMDb names and posters…',2500);fetchAllMeta(false)}}
+/* v68: show popup always has every season and episode expanded */
+var __fo=false;function showBlockOpen(g,L){__fo=true;try{return showBlock(g,L)}finally{__fo=false}}
 </script>
 </body>
 </html>

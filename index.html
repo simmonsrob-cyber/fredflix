@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v71</title>
+<title>Fredflix v72</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -183,6 +183,16 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 #navRq #rq h3{font-size:12px;margin:0 0 4px}#navRq #rq .f{gap:6px}#navRq #rq input{padding:6px 9px;font-size:13px}#navRq #rq .btn{padding:6px 11px!important;font-size:12px!important}
 #navRq #rq .li{padding:5px 0}#navRq #rq .tx b{font-size:12px}#navRq #rq .up{min-width:40px;padding:4px 6px;font-size:12px}
 #main{padding-top:calc(var(--navh,96px) - 8px)}
+.cwS{display:flex;gap:14px;overflow-x:auto;padding:10px 4% 20px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+.cwS::-webkit-scrollbar{display:none}
+.cwc{position:relative;flex:0 0 auto;width:min(440px,84vw);aspect-ratio:16/9;border-radius:12px;overflow:hidden;cursor:pointer;scroll-snap-align:start;box-shadow:0 8px 24px #000b;transition:transform .15s}
+.cwc:active{transform:scale(.98)}
+.cwg{position:absolute;inset:0;background:linear-gradient(#0000 35%,#000e)}
+.cwp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:58px;height:58px;border-radius:50%;background:#0009;border:2px solid #fff;color:#fff;display:grid;place-items:center;font-size:24px;padding-left:4px}
+.cwt{position:absolute;left:16px;right:16px;bottom:18px;color:#fff;text-shadow:0 2px 8px #000}
+.cwt b{display:block;font-size:20px;line-height:1.15}.cwt span{display:block;font-size:14px;opacity:.85;margin-top:2px}.cwt em{display:block;font-style:normal;font-size:12px;color:#ddd;margin-top:5px}
+.cwb{position:absolute;left:0;right:0;bottom:0;height:5px;background:#ffffff40}.cwb i{display:block;height:100%;background:#e50914}
+.cw{margin-top:6px}
 .chs{display:flex;flex-direction:column;gap:10px;padding:0 4px}
 .ch{display:flex;align-items:center;gap:12px;background:#1a1a1a;border-radius:10px;padding:10px;cursor:pointer;border:1px solid #2c2c2c}
 .ch:active{background:#262626}
@@ -198,7 +208,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v71</div><div id="acctInd"></div><div id="navTV"><div id="c5b"></div></div><div id="navRq"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v72</div><div id="acctInd"></div><div id="navTV"><div id="c5b"></div></div><div id="navRq"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">IMDb names</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni">☰</span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni">⟳</span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button>
 </nav>
 <main id="main"></main>
@@ -213,7 +223,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v71 ===================== */
+/* ===================== Fredflix v72 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -713,9 +723,9 @@ function downRowHTML(title,down,groups){
 }
 function tLeft(sec){sec=Math.max(0,Math.round(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60);return h?h+'h '+m+'m':(m||1)+' min'}
 function contHero(list,P){if(!list.length)return '';
-  return '<section class="row"><h2>▶ Continue Watching</h2><div class="chs">'+list.slice(0,4).map(m=>{const p=P[m.id],pc=Math.max(1,Math.min(99,Math.round(p.t/p.d*100)));const img=(m.meta&&m.meta.eu)||pUrl(m);
+  return '<section class="row cw"><h2 class="sech">▶ Continue Watching<small>pick up where you left off</small></h2><div class="cwS">'+list.slice(0,10).map(m=>{const p=P[m.id],pc=Math.max(1,Math.min(99,Math.round(p.t/p.d*100)));const img=bUrl(m)||(m.meta&&m.meta.eu)||pUrl(m);
     const sub=m.season?epLabel(m):'';const ttl=m.show||dispT(m);
-    return '<div class="ch" data-play="'+esc(m.id)+'"><div class="chi" style="background:'+(img?"#000 url('"+img+"') center/cover":grad(ttl))+'"><span class="chp">▶</span></div><div class="cht"><b>'+esc(ttl)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'<div class="chb"><i style="width:'+pc+'%"></i></div><em>'+pc+'% watched · '+tLeft(p.d-p.t)+' left'+(m.dl==='done'?'':' · ☁ streams')+'</em></div><div class="chg">Continue</div></div>'}).join('')+'</div></section>'}
+    return '<div class="cwc" data-play="'+esc(m.id)+'" style="background:'+(img?"#000 url('"+img+"') center/cover":grad(ttl))+'"><div class="cwg"></div><div class="cwp">▶</div><div class="cwt"><b>'+esc(ttl)+'</b>'+(sub?'<span>'+esc(sub)+'</span>':'')+'<em>'+pc+'% watched · '+tLeft(p.d-p.t)+' left'+(m.dl==='done'?'':' · ☁ streams')+'</em></div><div class="cwb"><i style="width:'+pc+'%"></i></div></div>'}).join('')+'</div></section>'}
 function rowHTML(title,list){return list.length?`<section class="row"><h2>${esc(title)}</h2><div class="strip">${list.map(cardHTML).join('')}</div></section>`:''}
 const SEEN_PREV=(()=>{const d=Date.now()-3*864e5;try{const v=JSON.parse(localStorage.getItem('ff_seen'));localStorage.setItem('ff_seen',JSON.stringify(Date.now()));return v||d}catch(e){return d}})();
 function featured(){
@@ -753,18 +763,13 @@ function renderFull(){
   const two=!!(LS('ff_auth2')&&cfg().folder2);const gMov={},gTV={};for(const g in groups)for(const m of groups[g]){const T=(two&&m.acct===2)?gMov:gTV;(T[g]=T[g]||[]).push(m)}
   const secOut=(lab,gr,offOnly)=>{const gn=Object.keys(gr).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));let s='';for(const g of gn){const L=offOnly?nsort(gr[g]).filter(m=>m.dl==='done'):nsort(gr[g]);if(L.length){if(two&&((gr===gMov&&g==='Movies')||(gr===gTV&&g==='TV Shows'))&&!L.every(m=>m.season))s+='<section class="row"><div class="fbar q" style="margin:10px 4% 0">'+dlBtn(L,'Download all '+L.length,'dls')+'</div><div class="strip">'+L.map(cardHTML).join('')+'</div></section>';else s+=folderHTML(g,L)}}return s?(two?secH(lab):'')+s:''};
   let h=contHero(cont,P);
-  if(f){
-    const fp=P[f.id];const resume=fp&&fp.t>5&&fp.t<fp.d*.95;
-    h+=`<section id="hero" style="background:${bUrl(f)?`#000 url('${bUrl(f)}') center/cover`:grad(f.title)}"><div class="in"><h1>${esc(dispT(f))}</h1><div class="sub">${esc([f.year,f.ext.toUpperCase(),fmtSize(f.size),f.dl==='done'?'Downloaded':'In Dropbox'].filter(Boolean).join('  •  '))}</div>${f.meta&&f.meta.overview?`<div class="sub" style="max-width:520px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${esc(f.meta.overview)}</div>`:''}<button class="btn w" data-play="${esc(f.id)}">▶ ${resume?'Resume':'Play'}</button> <button class="btn g" data-id="${esc(f.id)}">ⓘ Info</button></div></section>`;
-  }
   {const nu=items.filter(m=>m.up&&!m.missing&&Date.parse(m.up)>SEEN_PREV).sort((a,b)=>b.up.localeCompare(a.up));
    if(nu.length)h+=`<section class="row hot"><h2>🔥 NEW ITEMS 🔥 <span class="hotb">HOT</span></h2><div class="strip">${nu.map(cardHTML).join('')}</div></section>`}
   const off=!!LS('ff_off');const todo=items.filter(m=>m.dl!=='done'&&!m.missing);const pctAll=items.length?Math.round(down.length/items.length*100):0;
   h+=`<div id="stat"><div class="t"><b>${down.length} of ${items.length}</b> available offline${todo.length?' • '+fmtSize(todo.reduce((a,m)=>a+(m.size||0),0))+' to download':''}</div>${todo.length?'<button class="btn r" data-act="syncAll">⬇ Sync all</button>':'<span style="color:#4caf50;font-weight:700">✓ All synced</span>'}<button class="btn g" data-act="toggAll">${Object.keys(LS('ff_open')||{}).length?'Collapse all':'Expand all'}</button><button class="btn g" data-act="toggleOff">${off?'Show everything':'Offline only'}</button><div class="sb"><i style="width:${pctAll}%"></i></div></div>`;
   if(off){h+=downRowHTML('On this device',down,groups);h+=viewOut(gMov,gTV,true,two);}else{
   window.__fullG=groups;const fx=gr=>{const o={};for(const g in gr){const L=gr[g].filter(m=>!m.missing);if(L.length)o[g]=L}return o};
-  h+='<h2 class="sech">☁ On the server<small>'+items.filter(m=>!m.missing).length+' titles · still in Dropbox</small></h2>';
-  h+=viewOut(fx(gMov),fx(gTV),false,two);
+  {const sv=viewOut(fx(gMov),fx(gTV),false,two);if(sv)h+='<h2 class="sech">☁ On the server<small>'+items.filter(m=>!m.missing).length+' titles · still in Dropbox</small></h2>'+sv}
   h+=downRowHTML('📱 Downloaded / Offline',down,groups);}
   const last=LS('ff_last');
   h+=`<p style="text-align:center;color:#666;font-size:12px;margin-top:26px">${items.length} movies • ${down.length} on this device${last?' • synced '+new Date(last).toLocaleString():''}</p>`;
@@ -830,7 +835,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v71 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v72 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});

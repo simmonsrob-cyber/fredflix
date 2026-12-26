@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v77</title>
+<title>Fredflix v78</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -162,7 +162,8 @@ nav .nb{display:flex;flex-direction:column;align-items:center;justify-content:ce
 nav .nb:active{background:#ffffff26}
 nav .nb .ni{font-size:31px;line-height:1;display:grid;place-items:center;width:40px;height:34px}
 nav .nb .ni.red{background:#e50914;border-radius:10px;width:34px;font-size:19px;font-weight:900;box-shadow:0 2px 8px #e5091466}
-nav .nb .nl{font-size:11px;font-weight:600;letter-spacing:.2px;color:#cfcfcf;white-space:nowrap}
+nav .nb #metaBtn .nl{white-space:normal;text-align:center;max-width:78px;line-height:1.05}
+.nl{font-size:11px;font-weight:600;letter-spacing:.2px;color:#cfcfcf;white-space:nowrap}
 #syncBtn.spin{animation:none}#syncBtn.spin .ni{animation:sp 1s linear infinite}
 #nav{gap:10px}#acctInd{display:flex;gap:6px;margin-left:10px;align-items:center;flex-wrap:wrap}
 .ap{cursor:pointer;display:inline-flex;align-items:center;gap:7px;background:#ffffff12;border:1px solid #ffffff22;border-radius:999px;padding:4px 11px 4px 9px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);line-height:1.15}
@@ -213,8 +214,8 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v77</div><div id="acctInd"></div><div class="sp"></div>
-  <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">IMDb names</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni">☰</span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni">⟳</span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v78</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">Request IMDb names</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni">☰</span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni">⟳</span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button>
 </nav>
 <main id="main"></main>
 
@@ -228,7 +229,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v77 ===================== */
+/* ===================== Fredflix v78 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -841,7 +842,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v77 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v78 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});

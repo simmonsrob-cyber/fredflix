@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v62</title>
+<title>Fredflix v63</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -171,7 +171,7 @@ details.lf>.erow{padding:8px 14px}
 </head>
 <body>
 <nav id="nav">
-  <div class="logo">Fredflix</div><div class="ver">v62</div><div id="acctInd" style="display:flex;gap:10px;margin-left:14px;align-items:center;font-size:18px;font-weight:700;color:#fff;flex-wrap:wrap"></div><div class="sp"></div>
+  <div class="logo">Fredflix</div><div class="ver">v63</div><div id="acctInd" style="display:flex;gap:10px;margin-left:14px;align-items:center;font-size:18px;font-weight:700;color:#fff;flex-wrap:wrap"></div><div class="sp"></div>
   <button class="ib" id="allBtn" title="Sync all" style="width:auto;padding:0 10px;font-size:14px;font-weight:700;background:#e50914;color:#fff;border-radius:4px;margin-right:6px">⬇ Sync all</button><button class="ib" id="viewBtn" title="Switch view">☰</button><button class="ib" id="syncBtn" title="Sync with Dropbox">⟳</button>
   <button class="ib" id="setBtn" title="Settings">⚙</button>
 </nav>
@@ -187,7 +187,7 @@ details.lf>.erow{padding:8px 14px}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v62 ===================== */
+/* ===================== Fredflix v63 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -802,7 +802,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v62 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v63 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -1174,6 +1174,13 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.classList&&d.cla
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
   if((LS('ff_auth')&&cfg().folder)||(LS('ff_auth2')&&cfg().folder2))sync(true);
 })();
+/* v63: TV animation stops after a while; tap it to replay */
+(function(){let stopped=false,tm=null;
+const fr=()=>document.querySelectorAll('#c5b svg').forEach(v=>{try{if(stopped){v.pauseAnimations();v.setCurrentTime(2)}else v.unpauseAnimations()}catch(e){}});
+const arm=()=>{clearTimeout(tm);tm=setTimeout(()=>{stopped=true;fr()},50000)};
+const mn=document.getElementById('main');if(mn)new MutationObserver(()=>{if(stopped)fr()}).observe(mn,{childList:true});
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('#c5b svg');if(t&&stopped){stopped=false;document.querySelectorAll('#c5b svg').forEach(v=>{try{v.setCurrentTime(0);v.unpauseAnimations()}catch(x){}});arm()}});
+arm();})();
 </script>
 </body>
 </html>

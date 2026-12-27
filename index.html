@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v120</title>
+<title>Fredflix v121</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -232,7 +232,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v120</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v121</div><div id="acctInd"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">Request IMDb artwork</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni"><svg viewBox="0 0 24 24" width="38" height="38"><g fill="#fff"><rect x="2" y="4" width="20" height="3.4" rx="1.7"/><rect x="2" y="10.3" width="20" height="3.4" rx="1.7"/><rect x="2" y="16.6" width="20" height="3.4" rx="1.7"/></g></svg></span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni"><svg viewBox="0 0 24 24" width="38" height="38"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 3.2v5.3h-5.3"/></g></svg></span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button><div id="navRq"></div>
 </nav>
 <main id="main"></main>
@@ -247,7 +247,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v120 ===================== */
+/* ===================== Fredflix v121 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -984,7 +984,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v120 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v121 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -1033,7 +1033,7 @@ function codecMsg(t,m){
   const V={avc1:'H.264 (ok)',avc3:'H.264 (ok)',hvc1:'HEVC (ok on newer iOS)',hev1:'HEVC (ok on newer iOS)',dvh1:'Dolby Vision (often not ok)',dvhe:'Dolby Vision (often not ok)',av01:'AV1 (NOT supported on most iPhones and iPads)',vp09:'VP9 (NOT supported in mp4 on iOS)',mp4v:'MPEG-4 part 2 (NOT supported)'};
   const A={mp4a:'AAC/MP3 (ok)','ac-3':'Dolby Digital (ok)','ec-3':'Dolby Digital Plus (ok)',dtsc:'DTS (NOT supported)',dtsh:'DTS-HD (NOT supported)',dtse:'DTS (NOT supported)',dtsl:'DTS-HD (NOT supported)',mlpa:'TrueHD (NOT supported)',Opus:'Opus (NOT supported in mp4 on iOS)',fLaC:'FLAC (may not work)'};
   const v=Object.keys(V).filter(has).map(k=>V[k]),a=Object.keys(A).filter(has).map(k=>A[k]);
-  return 'Codec check - video: '+(v.join(', ')||'not found')+'; audio: '+(a.join(', ')||'not found')+'. '+(m.noSW?'(streaming and compatibility mode both failed)':'');
+  return 'Codec check - video: '+(v.join(', ')||'not found')+'; audio: '+(a.join(', ')||'not found')+'. '+(m.noSW?'(streaming and compatibility mode both failed)':'')+(window.__swWhy?' ['+window.__swWhy+']':'');
 }
 function useSW(m){return !m.noSW&&(m.size||m.bytes||0)>3e8&&(m.chunks||0)>1&&'serviceWorker' in navigator&&!!navigator.serviceWorker.controller}
 async function play0(id){
@@ -1042,6 +1042,7 @@ async function play0(id){
     let src;
     if(m.dl==='done'){
       toast('Loading…',1500);
+      if(useSW(m)){try{const tr=await fetch('./__ffplay/'+encodeURIComponent(id)+'?n='+m.chunks+'&t=x&x='+Date.now(),{headers:{Range:'bytes=0-1'}});if(tr.status!==206)throw new Error('status '+tr.status+' '+(await tr.text()).slice(0,40));await tr.arrayBuffer();window.__swWhy='stream test ok'}catch(e){m.noSW=true;window.__swWhy='stream test failed: '+((e&&e.message)||e)}}
       if(useSW(m)){src='./__ffplay/'+encodeURIComponent(id)+'?n='+m.chunks+'&t='+encodeURIComponent(MIME[m.ext]||'video/mp4')+'&x='+Date.now();window.__swId=id}else{
       let parts;try{parts=await chunksRead(id,m.chunks||0)}catch(e0){const ok=await healDl(m);if(!ok){toast('Part of this download was lost ('+Math.round((m.bytes||0)/(m.size||1)*100)+'% saved). Tap Download to finish it.',8000);return}try{parts=await chunksRead(id,m.chunks||0)}catch(e1){parts=await chunksGet(id)}}
       curUrl=URL.createObjectURL(new Blob(parts,{type:MIME[m.ext]||'video/mp4'}));src=curUrl}
@@ -1055,7 +1056,7 @@ async function play0(id){
     vid.src=src;
     const p=prog()[id];
     vid.onloadedmetadata=()=>{if(p&&p.t>5&&p.t<vid.duration*.95)vid.currentTime=p.t};
-    vid.onerror=()=>{if(window.__swId===id){window.__swId=null;m.noSW=true;toast('Switching to compatibility mode...',3000);play0(id);return}const c=vid.error?vid.error.code:0;toast('Can\'t play this file on this device. Type: '+(m.ext||'?')+', '+fmtSize(m.size||m.bytes||0)+', error '+c+(c===4?' (format/codec not supported - Safari needs mp4/mov with H.264 or HEVC video and AAC audio)':c===3?' (file looks damaged - delete and re-download it)':'')+'.',12000);sniffCodec(id,m.chunks||0).then(t=>{if(curId===id)toast(codecMsg(t,m),20000)})};
+    vid.onerror=()=>{if(window.__swId===id){window.__swId=null;m.noSW=true;toast('Switching to compatibility mode...',3000);play0(id);return}const c=vid.error?vid.error.code:0;toast('Can\'t play this file on this device. Type: '+(m.ext||'?')+', '+fmtSize(m.size||m.bytes||0)+', error '+c+(c===4?' (Safari rejected it - unsupported format, or the file could not be read)':c===3?' (file looks damaged - delete and re-download it)':'')+'.',12000);sniffCodec(id,m.chunks||0).then(t=>{if(curId===id)toast(codecMsg(t,m),20000)})};
     const wd=setTimeout(()=>{if(curId===id&&vid.readyState<2&&!vid.error)toast('Still not starting after 10s. Type: '+(m.ext||'?')+', '+fmtSize(m.size||m.bytes||0)+'. Likely a codec/size problem - tell Jason these details.',14000)},10000);
     vid.addEventListener('loadeddata',()=>clearTimeout(wd),{once:true});
     await vid.play().catch(e=>{if(e&&e.name==='NotAllowedError')toast('Tap the play button on the video to start.',4000)});

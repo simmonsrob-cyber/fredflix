@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v114</title>
+<title>Fredflix v115</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -186,7 +186,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 #navRq #rq{margin:0;padding:0;position:relative;background:none;border:0;border-radius:0;box-shadow:none}
 #navRq #rq h3{font-size:12px;margin:0 0 4px}#navRq #rq .f{gap:6px}#navRq #rq input{padding:6px 9px;font-size:13px}#navRq #rq .btn{padding:6px 11px!important;font-size:12px!important}
 #navRq #rq .li{padding:5px 0}#navRq #rq .tx b{font-size:12px}#navRq #rq .up{min-width:40px;padding:4px 6px;font-size:12px}
-#main{padding-top:calc(var(--navh,96px) - 8px)}
+#main{padding-top:calc(var(--navh,96px) - 8px + var(--dlh,0px))}
 .cwS{display:flex;gap:14px;overflow-x:auto;padding:10px 4% 20px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
 .cwS::-webkit-scrollbar{display:none}
 .cwc{position:relative;flex:0 0 auto;width:min(440px,84vw);aspect-ratio:16/9;border-radius:12px;overflow:hidden;cursor:pointer;scroll-snap-align:start;box-shadow:0 8px 24px #000b;transition:transform .15s}
@@ -230,7 +230,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v114</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v115</div><div id="acctInd"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">Request IMDb artwork</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni"><svg viewBox="0 0 24 24" width="38" height="38"><g fill="#fff"><rect x="2" y="4" width="20" height="3.4" rx="1.7"/><rect x="2" y="10.3" width="20" height="3.4" rx="1.7"/><rect x="2" y="16.6" width="20" height="3.4" rx="1.7"/></g></svg></span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni"><svg viewBox="0 0 24 24" width="38" height="38"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 3.2v5.3h-5.3"/></g></svg></span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button><div id="navRq"></div>
 </nav>
 <main id="main"></main>
@@ -245,7 +245,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v114 ===================== */
+/* ===================== Fredflix v115 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -982,7 +982,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v114 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v115 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -1219,13 +1219,13 @@ paintAcct();setInterval(paintAcct,20000);
     });
     const ids=Object.keys(active),qids=queue.slice(),infl=ids.concat(qids);
     let p=document.getElementById('dlPanel');
-    if(!infl.length){if(p)p.style.display='none';return}
+    if(!infl.length){if(p)p.style.display='none';document.documentElement.style.setProperty('--dlh','0px');return}
     if(!p){p=document.createElement('div');p.id='dlPanel';p.innerHTML='<div class="dpi"><i></i></div><div class="dpt"><b id="dpA"></b><span id="dpB"></span><button id="dlStopAll">✕ Stop all</button></div><div id="dpL"></div>';document.body.appendChild(p)}
     p.classList.toggle('dpx',!!window.__dpx);
     let tot=0,got=0,v=0;
     for(const id of infl){const m=items.find(x=>x.id===id);if(!m)continue;tot+=m.size||0;got+=active[id]?active[id].bytes:(m.bytes||0);if(active[id])v+=spdOf(id)}
     const left=Math.max(0,tot-got);
-    p.style.display='block';p.style.top=((document.getElementById('nav')||{}).offsetHeight||56)+'px';
+    p.style.display='block';p.style.top=((document.getElementById('nav')||{}).offsetHeight||56)+'px';document.documentElement.style.setProperty('--dlh',((p.querySelector('.dpi').offsetHeight||0)+(p.querySelector('.dpt').offsetHeight||0)+1)+'px');
     p.querySelector('.dpi i').style.width=(tot?Math.min(100,got/tot*100):0)+'%';
     document.getElementById('dpA').textContent='⬇ '+ids.length+' downloading'+(qids.length?' · '+qids.length+' queued':'');
     document.getElementById('dpB').textContent=(v>0?fmtB(v)+'/s':'…')+' · '+(v>0?fmtT(left/v)+' left':'calculating')+' · '+fmtB(left)+' left of '+fmtB(tot);

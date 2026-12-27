@@ -1,5 +1,5 @@
-// Fredflix v120 service worker - caches the app shell so it opens offline
-const C = 'fredflix-v120';
+// Fredflix v121 service worker - caches the app shell so it opens offline
+const C = 'fredflix-v121';
 const ASSETS = ['./index.html'];
 const IMG = 'ffx-img', API = 'ffx-api';
 const LIM = { 'ffx-img': 1500, 'ffx-api': 400 };
@@ -21,7 +21,8 @@ async function imgFirst(r) {
 }
 async function ffPlay(r, u) {
   const id = decodeURIComponent(u.pathname.split('/__ffplay/')[1] || '');
-  const n = +u.searchParams.get('n') || 0, type = u.searchParams.get('t') || 'video/mp4', CH = 8 << 20;
+  const n = +u.searchParams.get('n') || 0, type = u.searchParams.get('t') || 'video/mp4';
+  let CH = 8 << 20;
   if (!id || n < 1) return new Response('bad', { status: 400 });
   const db = await new Promise((res, rej) => { const q = indexedDB.open('fredflix'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
   const get = i => new Promise((res, rej) => { const q = db.transaction('chunks', 'readonly').objectStore('chunks').get([id, i]); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
@@ -29,7 +30,8 @@ async function ffPlay(r, u) {
   const lastB = await get(n - 1), firstB = await get(0);
   if (!lastB || !firstB) return new Response('missing', { status: 404 });
   const first = tb(firstB), last = tb(lastB);
-  if (n > 1 && first.size !== CH) return new Response('odd chunks', { status: 500 });
+  if (n > 1) CH = first.size;
+  if (!CH || last.size > CH) return new Response('odd chunks', { status: 500 });
   const total = (n - 1) * CH + last.size;
   let a = 0, b = total - 1, partial = false;
   const m = /bytes=(\d*)-(\d*)/.exec(r.headers.get('range') || '');
@@ -44,7 +46,9 @@ async function ffPlay(r, u) {
     async pull(ctl) {
       if (pos > b) { ctl.close(); return; }
       const ci = Math.floor(pos / CH), off = pos - ci * CH;
-      const blob = tb(await get(ci));
+      const cv = await get(ci);
+      if (!cv) throw new Error('missing chunk ' + ci);
+      const blob = tb(cv);
       const end = Math.min(blob.size, off + (b - pos + 1));
       const buf = await blob.slice(off, end).arrayBuffer();
       ctl.enqueue(new Uint8Array(buf));

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v116</title>
+<title>Fredflix v117</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -158,6 +158,7 @@ details.lf>.erow{padding:8px 14px}
 .showcard .cy{display:block!important}
 .card .inf{position:absolute;left:6px;top:6px;z-index:3;background:#000a;border-radius:50%;width:24px;height:24px;display:grid;place-items:center;font-size:14px;color:#fff}
 .card .playbig,.eplay{transition:transform .15s ease}
+.playbig svg,.eplay svg{width:60%;height:60%;display:block;fill:#fff}
 .btn,.dlc,.card .inf,.erow .inf2,.x,.nb,.smx,#dlStopAll,.cwp{transition:transform .15s ease,opacity .15s ease}
 @media (hover:hover){.btn:hover,.dlc:hover,.card .inf:hover,.erow .inf2:hover,.x:hover,.nb:hover,.smx:hover,#dlStopAll:hover{transform:scale(1.12);cursor:pointer}.cwp:hover{transform:translate(-50%,-50%) scale(1.2);opacity:1;cursor:pointer}}.card.ph .playbig{transform:translate(-50%,-50%) scale(1.25)}.erow.ph .eplay{transform:translate(-50%,-50%) scale(1.25)}.card.ph,.erow.ph{cursor:pointer}
 .card .playbig{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:#000a;border:2px solid #fff;color:#fff;display:grid;place-items:center;font-size:20px;padding-left:3px;z-index:2;pointer-events:none}
@@ -231,7 +232,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v116</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v117</div><div id="acctInd"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">Request IMDb artwork</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni"><svg viewBox="0 0 24 24" width="38" height="38"><g fill="#fff"><rect x="2" y="4" width="20" height="3.4" rx="1.7"/><rect x="2" y="10.3" width="20" height="3.4" rx="1.7"/><rect x="2" y="16.6" width="20" height="3.4" rx="1.7"/></g></svg></span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni"><svg viewBox="0 0 24 24" width="38" height="38"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 3.2v5.3h-5.3"/></g></svg></span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button><div id="navRq"></div>
 </nav>
 <main id="main"></main>
@@ -246,7 +247,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v116 ===================== */
+/* ===================== Fredflix v117 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -694,7 +695,7 @@ function epRowHTML(m){
   const a=active[m.id];const bytes=a?a.bytes:(m.bytes||0);const pc=m.size?Math.round(Math.min(100,bytes/m.size*100)):0;
   const bs=m.dl==='done'?'✓ Offline':a?'⬇ '+pc+'%':queue.includes(m.id)?'⏳ Queued':m.dl==='partial'?'⏸ Partial':'☁';
   const img=(m.meta&&m.meta.eu)||pUrl(m);
-  return `<div class="erow" data-id="${esc(m.id)}"><div class="eth" style="background:${img?`#000 url('${img}') center/cover`:grad(m.show||m.title)}">${m.dl==='done'?'<span class="eplay">▶</span>':''}</div><div class="etx"><b>${esc(epLabel(m)||dispT(m))}</b><span>${esc(m.name)}</span>${m.dl==='done'?'<i class="inf2" data-info="'+esc(m.id)+'">ⓘ</i>':''}${(m.dl!=='done'&&m.err&&!a&&!queue.includes(m.id))?whyHTML(m):''}</div>${m.dl!=='done'?((a||queue.includes(m.id))?`<span class="edl fill" data-pbf="${esc(m.id)}" style="--p:${pc}%">${a?'⬇ '+pc+'%':'⏳ Queued'}</span>`:`<span class="edl" data-act="dl" data-id="${esc(m.id)}">⬇ Download</span>`):''}<div class="pb${m.dl==='done'?' d':''}" data-pb="${esc(m.id)}"><i style="width:${m.dl==='done'?100:pc}%"></i></div><div data-pbt="${esc(m.id)}" class="eb${m.dl==='done'?' on':''}">${bs}</div></div>`;
+  return `<div class="erow" data-id="${esc(m.id)}"><div class="eth" style="background:${img?`#000 url('${img}') center/cover`:grad(m.show||m.title)}">${m.dl==='done'?'<span class="eplay"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>':''}</div><div class="etx"><b>${esc(epLabel(m)||dispT(m))}</b><span>${esc(m.name)}</span>${m.dl==='done'?'<i class="inf2" data-info="'+esc(m.id)+'">ⓘ</i>':''}${(m.dl!=='done'&&m.err&&!a&&!queue.includes(m.id))?whyHTML(m):''}</div>${m.dl!=='done'?((a||queue.includes(m.id))?`<span class="edl fill" data-pbf="${esc(m.id)}" style="--p:${pc}%">${a?'⬇ '+pc+'%':'⏳ Queued'}</span>`:`<span class="edl" data-act="dl" data-id="${esc(m.id)}">⬇ Download</span>`):''}<div class="pb${m.dl==='done'?' d':''}" data-pb="${esc(m.id)}"><i style="width:${m.dl==='done'?100:pc}%"></i></div><div data-pbt="${esc(m.id)}" class="eb${m.dl==='done'?' on':''}">${bs}</div></div>`;
 }
 let gNames=[];
 function dlBtn(list,label,cls){const b=dlBtn0(list,label,cls);const d=list.filter(m=>m.dl&&m.dl!=='none');if(!d.length||cls!=='dls'||!/^S\d+$/.test(label))return b;const ids=esc(d.map(m=>m.id).join('|'));if(!list.some(m=>m.dl!=='done'&&!m.missing))return `<button class="dls del" data-act="rmset" data-ids="${ids}">🗑 Delete ${label} (${d.length})</button>`;return b+`<button class="dls rm" data-act="rmset" data-ids="${esc(d.map(m=>m.id).join('|'))}">🗑 Delete ${d.length}</button>`}
@@ -752,7 +753,7 @@ function cardHTML(m){
   const p=prog()[m.id];const pct=p&&p.d?Math.min(100,p.t/p.d*100):0;
   const isDone=m.dl==='done';
   const bd=isDone?'<div class="bd on">✓ Offline</div>':active[m.id]?`<div class="bd" data-pbt="${esc(m.id)}">⬇ ${Math.round(dpct(m))}%</div>`:queue.includes(m.id)?'<div class="bd">⏳ Queued</div>':m.dl==='partial'?'<div class="bd">⏸ Partial</div>':'<div class="bd">☁</div>';
-  return `<button class="card${isDone?'':' cloud'}${pUrl(m)?' hasp':''}" data-id="${esc(m.id)}" style="background:${pUrl(m)?`#000 url('${pUrl(m)}') center/cover`:grad(m.title)}"><div class="pb${isDone?' d':''}" data-pb="${esc(m.id)}"><i style="width:${isDone?100:dpct(m)}%"></i></div><div class="ct">${esc(dispT(m))}</div>${isDone?'<span class="inf" data-info="'+esc(m.id)+'">ⓘ</span><div class="playbig">▶</div>':''}${(!isDone&&m.err&&!active[m.id]&&!queue.includes(m.id))?whyHTML(m):''}${!isDone?((active[m.id]||queue.includes(m.id))?`<span class="dlc fill" data-pbf="${esc(m.id)}" style="--p:${dpct(m)}%">${active[m.id]?'⬇ '+Math.round(dpct(m))+'%':'⏳ Queued'}</span>`:`<span class="dlc" data-act="dl" data-id="${esc(m.id)}">⬇ Download</span>`):''}${m.season?`<div class="ce">${esc(epLabel(m))}</div>`:''}${m.year?`<div class="cy">${esc(m.year)}</div>`:''}${bd}${pct>1?`<div class="pb"><i style="width:${pct}%"></i></div>`:''}</button>`;
+  return `<button class="card${isDone?'':' cloud'}${pUrl(m)?' hasp':''}" data-id="${esc(m.id)}" style="background:${pUrl(m)?`#000 url('${pUrl(m)}') center/cover`:grad(m.title)}"><div class="pb${isDone?' d':''}" data-pb="${esc(m.id)}"><i style="width:${isDone?100:dpct(m)}%"></i></div><div class="ct">${esc(dispT(m))}</div>${isDone?'<span class="inf" data-info="'+esc(m.id)+'">ⓘ</span><div class="playbig"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>':''}${(!isDone&&m.err&&!active[m.id]&&!queue.includes(m.id))?whyHTML(m):''}${!isDone?((active[m.id]||queue.includes(m.id))?`<span class="dlc fill" data-pbf="${esc(m.id)}" style="--p:${dpct(m)}%">${active[m.id]?'⬇ '+Math.round(dpct(m))+'%':'⏳ Queued'}</span>`:`<span class="dlc" data-act="dl" data-id="${esc(m.id)}">⬇ Download</span>`):''}${m.season?`<div class="ce">${esc(epLabel(m))}</div>`:''}${m.year?`<div class="cy">${esc(m.year)}</div>`:''}${bd}${pct>1?`<div class="pb"><i style="width:${pct}%"></i></div>`:''}</button>`;
 }
 function downRowHTML(title,down,groups){
   const gn=Object.keys(groups).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));let out='';
@@ -983,7 +984,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v116 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v117 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});

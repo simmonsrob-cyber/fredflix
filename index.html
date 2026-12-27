@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v115</title>
+<title>Fredflix v116</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -98,6 +98,7 @@ code{background:#000;padding:2px 5px;border-radius:4px;font-size:12px;word-break
 .hot h2{color:#ff3b1f;text-shadow:0 0 10px #ff6a00;letter-spacing:1px}.hotb{background:#e50914;color:#fff;font-size:11px;padding:2px 8px;border-radius:4px;margin-left:8px;animation:hotp .8s infinite alternate;vertical-align:middle}@keyframes hotp{from{box-shadow:0 0 4px #ff3b1f}to{box-shadow:0 0 16px #ff9500}}.hot .card{box-shadow:0 0 0 2px #ff3b1f,0 0 14px #ff6a0099}
 #rq .pr{padding:7px 9px;border-radius:6px;border:1px solid #444;background:#222;color:#ddd;font-size:15px}
 #rq .ck{color:#e50914!important;font-weight:900;font-size:18px;border:1px solid #e50914}
+@media (max-width:640px){#rq .syt{display:none}}
 #pov{position:fixed;inset:0;z-index:300;background:#000d;display:flex;justify-content:center;align-items:flex-start;padding-top:12vh}
 #pov .pd{width:min(88vw,350px);text-align:center}
 #pov .pb{position:relative;z-index:2;height:46px;border-radius:10px;background:linear-gradient(#3b3b3b,#171717);border:2px solid #e50914;box-shadow:0 0 22px #e5091466;color:#fff;font:700 12px/42px monospace;letter-spacing:3px}
@@ -230,7 +231,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v115</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v116</div><div id="acctInd"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">Request IMDb artwork</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni"><svg viewBox="0 0 24 24" width="38" height="38"><g fill="#fff"><rect x="2" y="4" width="20" height="3.4" rx="1.7"/><rect x="2" y="10.3" width="20" height="3.4" rx="1.7"/><rect x="2" y="16.6" width="20" height="3.4" rx="1.7"/></g></svg></span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni"><svg viewBox="0 0 24 24" width="38" height="38"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 3.2v5.3h-5.3"/></g></svg></span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button><div id="navRq"></div>
 </nav>
 <main id="main"></main>
@@ -245,7 +246,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v115 ===================== */
+/* ===================== Fredflix v116 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -486,7 +487,7 @@ function fmtTS(t){const d=new Date(t);return d.toLocaleDateString(undefined,{mon
 let rqOpen=false;
 function reqHTML(){
   const list=reqs().slice().sort((a,b)=>(b.votes-a.votes)||(b.ts-a.ts));
-  return `<div id="rq" data-n="${list.length}" class="${rqOpen?'open':''}"><div class="f"><input id="rqIn" type="text" maxlength="120" placeholder="Request a movie or show (season)…" value="${esc(rqDraft)}" autocomplete="off"><button class="btn r" data-act="reqAdd" style="padding:9px 14px;font-size:14px">Request</button><button class="pr" data-tog="1" title="Show requests" style="font-size:13px;padding:6px 9px;white-space:nowrap">📋 ${list.length} ▾</button></div><div class="rql">${list.length?list.map(r=>`<div class="li"><button class="up${r.voted?' on':''}" data-act="reqUp" data-id="${esc(r.id)}">▲ ${r.votes}</button><div class="tx"><b>${esc(r.text)}</b><span>${esc(fmtTS(r.ts))}</span></div><button class="pr" data-act="reqPrint" data-id="${esc(r.id)}" title="Print on the receipt printer">🖨</button><button class="ck" data-act="reqDone" data-id="${esc(r.id)}" title="Remove request">✕</button></div>`).join(''):'<p class="none">No requests</p>'}</div></div>`;
+  return `<div id="rq" data-n="${list.length}" class="${rqOpen?'open':''}"><div class="f"><input id="rqIn" type="text" maxlength="120" placeholder="Request a movie or show (season)…" value="${esc(rqDraft)}" autocomplete="off"><button class="btn r" data-act="reqAdd" style="padding:9px 14px;font-size:14px">Request</button><button class="pr" data-tog="1" title="Show requests" style="font-size:13px;padding:6px 9px;white-space:nowrap">📋 ${list.length} ▾</button><button class="pr" data-act="synced" title="I have everything synced - text that it can all be taken down and replaced" style="font-size:13px;padding:6px 9px;white-space:nowrap">✅<span class="syt"> Synced – get new stuff</span></button></div><div class="rql">${list.length?list.map(r=>`<div class="li"><button class="up${r.voted?' on':''}" data-act="reqUp" data-id="${esc(r.id)}">▲ ${r.votes}</button><div class="tx"><b>${esc(r.text)}</b><span>${esc(fmtTS(r.ts))}</span></div><button class="pr" data-act="reqPrint" data-id="${esc(r.id)}" title="Print on the receipt printer">🖨</button><button class="ck" data-act="reqDone" data-id="${esc(r.id)}" title="Remove request">✕</button></div>`).join(''):'<p class="none">No requests</p>'}</div></div>`;
 }
 
 /* ---------- Dropbox auth (PKCE) ---------- */
@@ -982,7 +983,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v115 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v116 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -1098,6 +1099,16 @@ function renderLib(){
 document.addEventListener('input',e=>{if(e.target.id==='lqIn'){const q=e.target.value.trim().toLowerCase();let n=0;document.querySelectorAll('#llist .lr').forEach(r=>{const ok=!q||r.dataset.n.includes(q);r.style.display=ok?'':'none';if(ok)n++});const h=$('#lhint');if(h)h.textContent=!q?'':(n?n+' in the library — not here? tap Request':'Not in the library — tap Request to ask for it')}});
 document.addEventListener('keydown',e=>{if(e.target.id==='lqIn'&&e.key==='Enter'){e.preventDefault();e.target.blur()}});
 /* ---------- events ---------- */
+function syncedSend(){
+  if(!navigator.onLine){toast('You are offline - connect to send',4000);return}
+  const L=items.filter(m=>!m.missing);const done=L.filter(m=>m.dl==='done').length,notDone=L.length-done;
+  const q=notDone>0?'Warning: '+notDone+' of '+L.length+' titles are NOT downloaded on this device yet. Text that everything is synced and can be taken down and replaced anyway?':'Text that everything is synced and can be taken down and replaced with new stuff?';
+  if(!confirm(q))return;
+  const n=Date.now();if(window.__syLast&&n-window.__syLast<10000)return;window.__syLast=n;
+  const body='Fredflix: I have everything synced ('+done+' of '+L.length+' downloaded on this device). Everything on there can be taken down and replaced with new stuff.';
+  toast('Sending...');
+  try{fetch(SMS_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({to:SMS_TO,subject:'Fredflix',body:body})}).then(r=>r.json()).then(x=>{toast(x.ok?'Text sent - ready for new stuff':'Text failed: '+x.error,5000)}).catch(()=>toast('Text failed - check your connection',5000))}catch(e){toast('Text failed',5000)}
+}
 function reqAdd(){
   const el=$('#rqIn');const t=(el?el.value:rqDraft).trim();if(!t){toast('Type a title first');return}
   const __n=Date.now();if(window.__rqLast&&window.__rqLast.t===t&&__n-window.__rqLast.ts<5000)return;window.__rqLast={t:t,ts:__n};if(el)el.value='';
@@ -1139,6 +1150,7 @@ document.addEventListener('click',async e=>{
     else if(a==='pickUse'){const cur=pickStack[pickStack.length-1];LS(pickAcct===2?'ff_folder2':'ff_folder',cur.display.replace(/^\/+|\/+$/g,'')||'/');$('#ovPick').classList.remove('on');items=[];for(const m of await metaAll()){if(m.dl==='none'&&(m.acct||1)===pickAcct)await metaDel(m.id)}items=await metaAll();render();sync()}
     else if(a==='syncAll'){await syncAll()}
     else if(a==='reqAdd')reqAdd();
+    else if(a==='synced'){syncedSend()}
     else if(a==='libReq'){rqDraft=(($('#lqIn')||{}).value||'');reqAdd()}
     else if(a==='fullApp'){location.href=location.pathname+'?full=1'}
     else if(a==='reqPrint')reqPrint(id);

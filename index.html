@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v126</title>
+<title>Fredflix v127</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -233,7 +233,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v126</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v127</div><div id="acctInd"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">Request IMDb artwork</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni"><svg viewBox="0 0 24 24" width="38" height="38"><g fill="#fff"><rect x="2" y="4" width="20" height="3.4" rx="1.7"/><rect x="2" y="10.3" width="20" height="3.4" rx="1.7"/><rect x="2" y="16.6" width="20" height="3.4" rx="1.7"/></g></svg></span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni"><svg viewBox="0 0 24 24" width="38" height="38"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 3.2v5.3h-5.3"/></g></svg></span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button><div id="navRq"></div>
 </nav>
 <main id="main"></main>
@@ -248,7 +248,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v126 ===================== */
+/* ===================== Fredflix v127 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -985,7 +985,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v126 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v127 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -1037,6 +1037,8 @@ function codecMsg(t,m){
   return 'Codec check - video: '+(v.join(', ')||'not found')+'; audio: '+(a.join(', ')||'not found')+'. '+(m.noSW?'(streaming and compatibility mode both failed)':'')+(window.__swWhy?' ['+window.__swWhy+']':'');
 }
 async function swHeal(){try{if(sessionStorage.getItem('ff_swheal'))return false;sessionStorage.setItem('ff_swheal','1');const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();for(const k of await caches.keys())if(k.indexOf('fredflix-')===0)await caches.delete(k);dbg('Old background engine found - refreshing, app will reload. Wait 10 seconds after it reloads, then tap the movie again.',1);setTimeout(()=>location.reload(),1500);return true}catch(e){return false}}
+async function warmPlay(){try{if(!(navigator.serviceWorker&&navigator.serviceWorker.controller))return;for(const m of items){if(m.dl==='done'&&(m.size||m.bytes||0)>3e8&&(m.chunks||0)>1&&!m.noSW){try{const r=await fetch('./__ffplay/'+encodeURIComponent(m.id)+'?n='+m.chunks+'&t=x&s='+(m.bytes||m.size||0),{headers:{Range:'bytes=0-0'}});await r.arrayBuffer()}catch(e){}}}}catch(e){}}
+setTimeout(warmPlay,9000);
 function useSW(m){return !m.noSW&&(m.size||m.bytes||0)>3e8&&(m.chunks||0)>1&&'serviceWorker' in navigator&&!!navigator.serviceWorker.controller}
 async function play0(id){
   const m=items.find(x=>x.id===id);if(!m)return;
@@ -1046,9 +1048,7 @@ async function play0(id){
       toast('Loading…',1500);
       dbg('PLAY '+m.title+' | '+fmtSize(m.size||m.bytes||0)+' | pieces '+(m.chunks||0)+' | engine '+(navigator.serviceWorker&&navigator.serviceWorker.controller?'on':'OFF')+' | app '+((document.querySelector('.ver')||{}).textContent||'?'),1);
       if((m.size||m.bytes||0)>3e8&&!m.noSW&&'serviceWorker' in navigator&&!navigator.serviceWorker.controller){try{await Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(r,4000))])}catch(e){}if(!navigator.serviceWorker.controller){dbg('Background engine is not running yet. Close the app fully, reopen it, wait 10 seconds, then tap the movie again.',1);return}}
-      if(useSW(m)){try{const tr=await fetch('./__ffplay/'+encodeURIComponent(id)+'?n='+m.chunks+'&t=x&x='+Date.now(),{headers:{Range:'bytes=0-1'}});if(tr.status!==206)throw new Error('status '+tr.status+' '+(await tr.text()).slice(0,40));await tr.arrayBuffer();window.__swWhy='stream test ok';dbg('PLAY stream test ok',1)}catch(e){m.noSW=true;window.__swWhy='stream test failed: '+((e&&e.message)||e);dbg('PLAY '+window.__swWhy,1);if(/status 404/.test(window.__swWhy)){window.__swHeal=await swHeal()}}}
-      if(window.__swHeal){window.__swHeal=false;return}
-      if(useSW(m)){src='./__ffplay/'+encodeURIComponent(id)+'?n='+m.chunks+'&t='+encodeURIComponent(MIME[m.ext]||'video/mp4')+'&s='+(m.bytes||m.size||0)+'&x='+Date.now();window.__swId=id}else{
+      if(useSW(m)){src='./__ffplay/'+encodeURIComponent(id)+'?n='+m.chunks+'&t='+encodeURIComponent(MIME[m.ext]||'video/mp4')+'&s='+(m.bytes||m.size||0)+'&x='+Date.now();window.__swId=id;fetch(src,{headers:{Range:'bytes=0-0'}}).then(tr=>{if(tr.status===404)swHeal()}).catch(()=>{})}else{
       dbg('Compatibility mode: building the file in memory (slow, can fail on huge files)',1);
       let parts;try{parts=await chunksRead(id,m.chunks||0)}catch(e0){const ok=await healDl(m);if(!ok){toast('Part of this download was lost ('+Math.round((m.bytes||0)/(m.size||1)*100)+'% saved). Tap Download to finish it.',8000);return}try{parts=await chunksRead(id,m.chunks||0)}catch(e1){parts=await chunksGet(id)}}
       curUrl=URL.createObjectURL(new Blob(parts,{type:MIME[m.ext]||'video/mp4'}));src=curUrl}

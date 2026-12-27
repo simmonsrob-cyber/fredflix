@@ -1,5 +1,5 @@
-// Fredflix v126 service worker - caches the app shell so it opens offline
-const C = 'fredflix-v126';
+// Fredflix v127 service worker - caches the app shell so it opens offline
+const C = 'fredflix-v127';
 const ASSETS = ['./index.html'];
 const IMG = 'ffx-img', API = 'ffx-api';
 const LIM = { 'ffx-img': 1500, 'ffx-api': 400 };
@@ -23,6 +23,19 @@ const OFFC = {};
 async function ffOffsets(db, id, n, tag) {
   const k = id + '|' + n + '|' + tag;
   if (OFFC[k]) return OFFC[k];
+  const ck = new Request(location.origin + '/__off/' + encodeURIComponent(k));
+  try {
+    const oc = await caches.open('ffx-off'); const hit = await oc.match(ck);
+    if (hit) {
+      const o = await hit.json();
+      if (o && o.length === n + 1) {
+        const g0 = await new Promise((res, rej) => { const q = db.transaction('chunks', 'readonly').objectStore('chunks').get([id, 0]); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+        const g1 = await new Promise((res, rej) => { const q = db.transaction('chunks', 'readonly').objectStore('chunks').get([id, n - 1]); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+        const sz = v => (v ? (v.size !== undefined ? v.size : v.byteLength) : -1);
+        if (sz(g0) === o[1] - o[0] && sz(g1) === o[n] - o[n - 1]) { OFFC[k] = o; return o; }
+      }
+    }
+  } catch (e) {}
   const sizes = await new Promise((res, rej) => {
     const out = [];
     const q = db.transaction('chunks', 'readonly').objectStore('chunks').openCursor(IDBKeyRange.bound([id, 0], [id, n - 1]));
@@ -33,6 +46,7 @@ async function ffOffsets(db, id, n, tag) {
   for (let i = 0; i < n; i++) { if (!sizes[i]) return null; offs.push(offs[i] + sizes[i]); }
   for (const x in OFFC) if (x.indexOf(id + '|') === 0) delete OFFC[x];
   OFFC[k] = offs;
+  try { const oc = await caches.open('ffx-off'); await oc.put(ck, new Response(JSON.stringify(offs))); } catch (e) {}
   return offs;
 }
 async function ffPlay(r, u) {
@@ -75,7 +89,7 @@ self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== IMG && k !== API).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k !== IMG && k !== API && k !== 'ffx-off').map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const r = e.request;

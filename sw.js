@@ -1,5 +1,5 @@
-// Fredflix v124 service worker - caches the app shell so it opens offline
-const C = 'fredflix-v124';
+// Fredflix v125 service worker - caches the app shell so it opens offline
+const C = 'fredflix-v125';
 const ASSETS = ['./index.html'];
 const IMG = 'ffx-img', API = 'ffx-api';
 const LIM = { 'ffx-img': 1500, 'ffx-api': 400 };
@@ -54,24 +54,22 @@ async function ffPlay(r, u) {
     else { a = m[1] === '' ? 0 : +m[1]; if (m[2] !== '') b = Math.min(total - 1, +m[2]); }
   }
   if (a > b || a >= total) return new Response('range', { status: 416, headers: { 'Content-Range': 'bytes */' + total } });
+  if (partial && b - a + 1 > 32 * 1024 * 1024) b = a + 32 * 1024 * 1024 - 1;
+  const parts = [];
   let pos = a;
-  const stream = new ReadableStream({
-    async pull(ctl) {
-      if (pos > b) { ctl.close(); return; }
-      const ci = find(pos), off = pos - offs[ci];
-      const cv = await get(ci);
-      if (!cv) throw new Error('missing chunk ' + ci);
-      const blob = tb(cv);
-      const end = Math.min(blob.size, off + (b - pos + 1));
-      const buf = await blob.slice(off, end).arrayBuffer();
-      ctl.enqueue(new Uint8Array(buf));
-      pos += end - off;
-      if (pos > b) ctl.close();
-    }
-  });
-  const h = { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': String(b - a + 1), 'Cache-Control': 'no-store' };
+  while (pos <= b) {
+    const ci = find(pos), off = pos - offs[ci];
+    const cv = await get(ci);
+    if (!cv) return new Response('missing chunk ' + ci, { status: 404 });
+    const blob = tb(cv);
+    const end = Math.min(blob.size, off + (b - pos + 1));
+    parts.push(blob.slice(off, end));
+    pos += end - off;
+  }
+  const body = new Blob(parts, { type });
+  const h = { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': String(body.size), 'Cache-Control': 'no-store' };
   if (partial) h['Content-Range'] = 'bytes ' + a + '-' + b + '/' + total;
-  return new Response(stream, { status: partial ? 206 : 200, headers: h });
+  return new Response(body, { status: partial ? 206 : 200, headers: h });
 }
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(ASSETS.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));

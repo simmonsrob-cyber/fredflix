@@ -1,5 +1,5 @@
-// Fredflix v134 service worker - caches the app shell so it opens offline
-const C = 'fredflix-v134';
+// Fredflix v135 service worker - caches the app shell so it opens offline
+const C = 'fredflix-v135';
 const ASSETS = ['./index.html'];
 const IMG = 'ffx-img', API = 'ffx-api';
 const LIM = { 'ffx-img': 1500, 'ffx-api': 400 };

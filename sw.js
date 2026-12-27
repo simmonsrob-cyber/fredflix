@@ -1,5 +1,5 @@
-// Fredflix v123 service worker - caches the app shell so it opens offline
-const C = 'fredflix-v123';
+// Fredflix v124 service worker - caches the app shell so it opens offline
+const C = 'fredflix-v124';
 const ASSETS = ['./index.html'];
 const IMG = 'ffx-img', API = 'ffx-api';
 const LIM = { 'ffx-img': 1500, 'ffx-api': 400 };
@@ -19,20 +19,33 @@ async function imgFirst(r) {
     return res;
   } catch (err) { return Response.error(); }
 }
+const OFFC = {};
+async function ffOffsets(db, id, n, tag) {
+  const k = id + '|' + n + '|' + tag;
+  if (OFFC[k]) return OFFC[k];
+  const sizes = await new Promise((res, rej) => {
+    const out = [];
+    const q = db.transaction('chunks', 'readonly').objectStore('chunks').openCursor(IDBKeyRange.bound([id, 0], [id, n - 1]));
+    q.onsuccess = () => { const c = q.result; if (!c) { res(out); return; } const v = c.value; out[c.key[1]] = (v && (v.size !== undefined ? v.size : v.byteLength)) || 0; c.continue(); };
+    q.onerror = () => rej(q.error);
+  });
+  const offs = [0];
+  for (let i = 0; i < n; i++) { if (!sizes[i]) return null; offs.push(offs[i] + sizes[i]); }
+  for (const x in OFFC) if (x.indexOf(id + '|') === 0) delete OFFC[x];
+  OFFC[k] = offs;
+  return offs;
+}
 async function ffPlay(r, u) {
   const id = decodeURIComponent(u.pathname.split('/__ffplay/')[1] || '');
   const n = +u.searchParams.get('n') || 0, type = u.searchParams.get('t') || 'video/mp4';
-  let CH = 8 << 20;
   if (!id || n < 1) return new Response('bad', { status: 400 });
   const db = await new Promise((res, rej) => { const q = indexedDB.open('fredflix'); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
   const get = i => new Promise((res, rej) => { const q = db.transaction('chunks', 'readonly').objectStore('chunks').get([id, i]); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
   const tb = v => (v instanceof Blob ? v : new Blob([v]));
-  const lastB = await get(n - 1), firstB = await get(0);
-  if (!lastB || !firstB) return new Response('missing', { status: 404 });
-  const first = tb(firstB), last = tb(lastB);
-  if (n > 1) CH = first.size;
-  if (!CH || last.size > CH) return new Response('odd chunks', { status: 500 });
-  const total = (n - 1) * CH + last.size;
+  const offs = await ffOffsets(db, id, n, u.searchParams.get('s') || '');
+  if (!offs) return new Response('missing chunks', { status: 404 });
+  const total = offs[n];
+  const find = p => { let lo = 0, hi = n - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (offs[mid] <= p) lo = mid; else hi = mid - 1; } return lo; };
   let a = 0, b = total - 1, partial = false;
   const m = /bytes=(\d*)-(\d*)/.exec(r.headers.get('range') || '');
   if (m) {
@@ -45,7 +58,7 @@ async function ffPlay(r, u) {
   const stream = new ReadableStream({
     async pull(ctl) {
       if (pos > b) { ctl.close(); return; }
-      const ci = Math.floor(pos / CH), off = pos - ci * CH;
+      const ci = find(pos), off = pos - offs[ci];
       const cv = await get(ci);
       if (!cv) throw new Error('missing chunk ' + ci);
       const blob = tb(cv);

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Fredflix v121</title>
+<title>Fredflix v122</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -35,6 +35,7 @@ nav .ib:active{background:#fff2}
 .row h2{font-size:17px;font-weight:700;margin:0 0 8px 16px}
 .strip{display:flex;gap:8px;overflow-x:auto;padding:0 16px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .strip::-webkit-scrollbar{display:none}
+#dlsec .strip{flex-wrap:wrap;overflow:visible;scroll-snap-type:none;row-gap:14px}
 .card{position:relative;flex:0 0 auto;width:clamp(104px,29vw,168px);aspect-ratio:2/3;border-radius:5px;overflow:hidden;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end;padding:8px;text-align:left}
 .card:active{transform:scale(.97)}
 .card .ct{font-weight:800;font-size:clamp(13px,3.6vw,18px);line-height:1.08;text-shadow:0 1px 6px #000c;word-break:break-word}
@@ -232,7 +233,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 </head>
 <body>
 <nav id="nav">
-  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v121</div><div id="acctInd"></div><div class="sp"></div>
+  <button class="nb" id="homeBtn" title="Home"><span class="ni">🏠</span><span class="nl">Home</span></button><div class="logo" style="cursor:pointer">Fredflix</div><div class="ver">v122</div><div id="acctInd"></div><div class="sp"></div>
   <button class="nb" id="allBtn" title="Download everything"><span class="ni red">⬇</span><span class="nl">Sync all</span></button><button class="nb" id="metaBtn" title="Get IMDb names and posters"><span class="ni">🎬</span><span class="nl">Request IMDb artwork</span></button><button class="nb" id="viewBtn" title="Switch view"><span class="ni"><svg viewBox="0 0 24 24" width="38" height="38"><g fill="#fff"><rect x="2" y="4" width="20" height="3.4" rx="1.7"/><rect x="2" y="10.3" width="20" height="3.4" rx="1.7"/><rect x="2" y="16.6" width="20" height="3.4" rx="1.7"/></g></svg></span><span class="nl">List</span></button><button class="nb" id="syncBtn" title="Sync with Dropbox"><span class="ni"><svg viewBox="0 0 24 24" width="38" height="38"><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 3.2v5.3h-5.3"/></g></svg></span><span class="nl">Refresh</span></button><button class="nb" id="setBtn" title="Settings"><span class="ni">⚙</span><span class="nl">Settings</span></button><div id="navRq"></div>
 </nav>
 <main id="main"></main>
@@ -247,7 +248,7 @@ nav{flex-wrap:wrap;row-gap:6px}nav .sp{flex:0 0 0}
 <div id="toast"></div>
 
 <script>
-/* ===================== Fredflix v121 ===================== */
+/* ===================== Fredflix v122 ===================== */
 // Dropbox app key (public identifier, not a password).
 const DROPBOX_APP_KEY = "08rtdvfwgip0se2";
 const $=s=>document.querySelector(s);
@@ -620,7 +621,7 @@ function whyStop(e,since){const msg=String((e&&e.message)||e||'');
 function whyHTML(m){return '<div class="why">⚠ '+esc(m.err.why)+'</div>'}
 async function freshBlobs(m){for(const k of ['posterBlob','backBlob']){if(m[k]){try{const ab=await m[k].arrayBuffer();m[k]=new Blob([ab],{type:m[k].type})}catch(e){m[k]=null}}}}
 async function metaSafe(m){try{await metaPut(m)}catch(e){if(/Blob|File/i.test(String((e&&e.message)||e))){m.posterBlob=null;m.backBlob=null;await metaPut(m)}else throw e}}
-function dbg(t){try{if(!LS('ff_dbg')){const o=document.getElementById('dbg');if(o)o.remove();return}const a=(window.__dbg=window.__dbg||[]);a.push(new Date().toTimeString().slice(0,8)+' '+t);if(a.length>7)a.shift();let d=document.getElementById('dbg');if(!d){d=document.createElement('div');d.id='dbg';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#9f9;font:11px/1.3 monospace;padding:4px 6px;white-space:pre-wrap;pointer-events:none';document.body.appendChild(d)}d.textContent=a.join('\n')}catch(e){}}
+function dbg(t,f){try{if(!LS('ff_dbg')&&!f){const o=document.getElementById('dbg');if(o)o.remove();return}const a=(window.__dbg=window.__dbg||[]);a.push(new Date().toTimeString().slice(0,8)+' '+t);if(a.length>7)a.shift();let d=document.getElementById('dbg');if(!d){d=document.createElement('div');d.id='dbg';d.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(0,0,0,.85);color:#9f9;font:11px/1.3 monospace;padding:4px 6px;white-space:pre-wrap;pointer-events:none';document.body.appendChild(d)}d.textContent=a.join('\n')}catch(e){}}
 async function runDownload(m){
   const ctl=new AbortController();const startedAt=Date.now();active[m.id]={ctl,bytes:m.bytes||0};paint();
   persistStorage();dbg('start '+String(m.title).slice(0,18)+' have='+(m.bytes||0)+' size='+m.size+' dl='+m.dl);try{navigator.storage.estimate().then(q=>dbg('storage used '+Math.round(q.usage/1048576)+'MB of '+Math.round(q.quota/1048576)+'MB'))}catch(x){}
@@ -984,7 +985,7 @@ function openSettings(){
   <li>Permissions tab: tick <code>files.metadata.read</code> and <code>files.content.read</code> → Submit.</li>
   <li>Settings tab: add the Redirect URI above, copy the <b>App key</b> into this screen.</li>
   <li>Put your movies in <b>Dropbox/Apps/Fredflix</b>, then tap Connect.</li></ol>`}
-  <p class="note">Fredflix v121 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
+  <p class="note">Fredflix v122 • keep the screen on while downloading — iOS pauses web apps in the background (downloads resume when you come back).</p></div>`;
   $('#ovSet').classList.add('on');
   if(navigator.storage&&navigator.storage.estimate)navigator.storage.estimate().then(e=>{
     const el=$('#stor');if(el)el.textContent=`Using ${fmtSize(e.usage||0)} of about ${fmtSize(e.quota||0)} available to this app.`});
@@ -1042,7 +1043,7 @@ async function play0(id){
     let src;
     if(m.dl==='done'){
       toast('Loading…',1500);
-      if(useSW(m)){try{const tr=await fetch('./__ffplay/'+encodeURIComponent(id)+'?n='+m.chunks+'&t=x&x='+Date.now(),{headers:{Range:'bytes=0-1'}});if(tr.status!==206)throw new Error('status '+tr.status+' '+(await tr.text()).slice(0,40));await tr.arrayBuffer();window.__swWhy='stream test ok'}catch(e){m.noSW=true;window.__swWhy='stream test failed: '+((e&&e.message)||e)}}
+      if(useSW(m)){try{const tr=await fetch('./__ffplay/'+encodeURIComponent(id)+'?n='+m.chunks+'&t=x&x='+Date.now(),{headers:{Range:'bytes=0-1'}});if(tr.status!==206)throw new Error('status '+tr.status+' '+(await tr.text()).slice(0,40));await tr.arrayBuffer();window.__swWhy='stream test ok';dbg('PLAY stream test ok',1)}catch(e){m.noSW=true;window.__swWhy='stream test failed: '+((e&&e.message)||e);dbg('PLAY '+window.__swWhy,1)}}
       if(useSW(m)){src='./__ffplay/'+encodeURIComponent(id)+'?n='+m.chunks+'&t='+encodeURIComponent(MIME[m.ext]||'video/mp4')+'&x='+Date.now();window.__swId=id}else{
       let parts;try{parts=await chunksRead(id,m.chunks||0)}catch(e0){const ok=await healDl(m);if(!ok){toast('Part of this download was lost ('+Math.round((m.bytes||0)/(m.size||1)*100)+'% saved). Tap Download to finish it.',8000);return}try{parts=await chunksRead(id,m.chunks||0)}catch(e1){parts=await chunksGet(id)}}
       curUrl=URL.createObjectURL(new Blob(parts,{type:MIME[m.ext]||'video/mp4'}));src=curUrl}
@@ -1056,8 +1057,8 @@ async function play0(id){
     vid.src=src;
     const p=prog()[id];
     vid.onloadedmetadata=()=>{if(p&&p.t>5&&p.t<vid.duration*.95)vid.currentTime=p.t};
-    vid.onerror=()=>{if(window.__swId===id){window.__swId=null;m.noSW=true;toast('Switching to compatibility mode...',3000);play0(id);return}const c=vid.error?vid.error.code:0;toast('Can\'t play this file on this device. Type: '+(m.ext||'?')+', '+fmtSize(m.size||m.bytes||0)+', error '+c+(c===4?' (Safari rejected it - unsupported format, or the file could not be read)':c===3?' (file looks damaged - delete and re-download it)':'')+'.',12000);sniffCodec(id,m.chunks||0).then(t=>{if(curId===id)toast(codecMsg(t,m),20000)})};
-    const wd=setTimeout(()=>{if(curId===id&&vid.readyState<2&&!vid.error)toast('Still not starting after 10s. Type: '+(m.ext||'?')+', '+fmtSize(m.size||m.bytes||0)+'. Likely a codec/size problem - tell Jason these details.',14000)},10000);
+    vid.onerror=()=>{if(window.__swId===id){window.__swId=null;m.noSW=true;dbg('Stream path failed, trying compatibility mode',1);play0(id);return}const c=vid.error?vid.error.code:0;dbg(m.title+' | Cant play. Type: '+(m.ext||'?')+', '+fmtSize(m.size||m.bytes||0)+', error '+c+((vid.error&&vid.error.message)?' '+vid.error.message:'')+(c===4?' (Safari rejected it - unsupported format, or the file could not be read)':c===3?' (file looks damaged - delete and re-download it)':'')+'.',1);sniffCodec(id,m.chunks||0).then(t=>{dbg(codecMsg(t,m),1)})};
+    const wd=setTimeout(()=>{if(curId===id&&vid.readyState<2&&!vid.error)dbg('Still not starting after 10s. Type: '+(m.ext||'?')+', '+fmtSize(m.size||m.bytes||0)+'. Likely a codec/size problem - tell Jason these details.',1)},10000);
     vid.addEventListener('loadeddata',()=>clearTimeout(wd),{once:true});
     await vid.play().catch(e=>{if(e&&e.name==='NotAllowedError')toast('Tap the play button on the video to start.',4000)});
   }catch(e){toast(e.message,5000)}
